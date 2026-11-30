@@ -1,0 +1,243 @@
+---
+title: "	NVD Acquisition and CVSS Cleaning"
+author: "Lily Diehl"
+date: "2026-11-30"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## 1. Setup
+
+```{r setup, message=FALSE, warning=FALSE}
+library(httr)
+library(jsonlite)
+library(tidyverse)
+
+api_key <- Sys.getenv("NVD_API_KEY")
+
+base_url <- "https://services.nvd.nist.gov/rest/json/cves/2.0"
+```
+
+## 2. Test NVD API Connection
+
+```{r test-api}
+response <- GET(
+  base_url,
+  add_headers(apiKey = api_key),
+  query = list(
+    resultsPerPage = 5,
+    pubStartDate = "2025-01-01T00:00:00.000",
+    pubEndDate = "2025-01-31T23:59:59.999"
+  )
+)
+
+status_code(response)
+```
+
+## 3. Inspect Sample Data
+
+```{r inspect-data}
+stop_for_status(response)
+
+test_data <- fromJSON(
+  content(response, as = "text", encoding = "UTF-8"),
+  simplifyVector = FALSE
+)
+
+names(test_data)
+
+test_data$totalResults
+
+length(test_data$vulnerabilities)
+```
+
+## 4. NVD Data Acquisition
+
+```{r acquisition-function}
+get_nvd_data <- function(start_date, end_date) {
+
+  all_records <- list()
+  start_index <- 0
+
+  repeat {
+
+    Sys.sleep(6)
+
+    response <- RETRY(
+      "GET",
+      base_url,
+      add_headers(apiKey = api_key),
+      query = list(
+        pubStartDate = start_date,
+        pubEndDate = end_date,
+        startIndex = start_index,
+        resultsPerPage = 2000
+      ),
+      times = 4,
+      pause_min = 6
+    )
+
+    stop_for_status(response)
+
+    page <- fromJSON(
+      content(response, as = "text", encoding = "UTF-8"),
+      simplifyVector = FALSE
+    )
+
+    all_records <- c(all_records, page$vulnerabilities)
+
+    start_index <- start_index + length(page$vulnerabilities)
+
+    print(paste("Downloaded", start_index, "of",
+                page$totalResults, "records"))
+
+    if (start_index >= page$totalResults) {
+      break
+    }
+
+    if (length(page$vulnerabilities) == 0) {
+      stop("Incomplete download")
+    }
+  }
+
+  return(all_records)
+}
+```
+
+## 5. Download 2025 Vulnerabilities
+
+```{r download-data}
+q1 <- get_nvd_data(
+  "2025-01-01T00:00:00.000",
+  "2025-03-31T23:59:59.999"
+)
+
+q2 <- get_nvd_data(
+  "2025-04-01T00:00:00.000",
+  "2025-06-30T23:59:59.999"
+)
+
+q3 <- get_nvd_data(
+  "2025-07-01T00:00:00.000",
+  "2025-09-30T23:59:59.999"
+)
+
+q4 <- get_nvd_data(
+  "2025-10-01T00:00:00.000",
+  "2025-12-31T23:59:59.999"
+)
+```
+
+## 6. Combine Quarterly Data
+
+```{r combine-data}
+nvd_raw <- c(q1, q2, q3, q4)
+
+length(q1)
+length(q2)
+length(q3)
+length(q4)
+
+length(nvd_raw)
+```
+
+## 7. Save Raw Data
+
+```{r save-raw}
+project_root <- rprojroot::find_root(
+  rprojroot::is_git_root
+)
+
+raw_dir <- file.path(project_root, "data", "raw")
+
+dir.create(
+  raw_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+saveRDS(
+  nvd_raw,
+  file.path(raw_dir, "nvd_raw_2025.rds")
+)
+```
+
+## 8. Inspect Raw Vulnerability Data
+
+```{r inspect-vulnerability}
+first_cve <- nvd_raw[[1]]$cve
+
+names(first_cve)
+
+first_cve$id
+
+first_cve$published
+
+first_cve$metrics
+```
+
+## 9. Assess CVSS Data Availability
+
+```{r cvss-availability}
+has_score <- function(record, version) {
+
+  metrics <- record$cve$metrics[[version]]
+
+  any(map_lgl(metrics, function(x) {
+    !is.null(x$cvssData$baseScore)
+  }))
+}
+
+cvss_availability <- tibble(
+  cve_id = map_chr(nvd_raw, c("cve", "id")),
+
+  vuln_status = map_chr(
+    nvd_raw, c("cve", "vulnStatus"),
+    .default = "Unknown"
+  ),
+
+  has_v40 = map_lgl(nvd_raw, has_score, "cvssMetricV40"),
+
+  has_v31 = map_lgl(nvd_raw, has_score, "cvssMetricV31"),
+
+  has_v30 = map_lgl(nvd_raw, has_score, "cvssMetricV30"),
+
+  has_v2 = map_lgl(nvd_raw, has_score, "cvssMetricV2")
+)
+
+cvss_availability <- cvss_availability %>%
+  mutate(
+    has_cvss = has_v40 | has_v31 | has_v30 | has_v2
+  )
+
+head(cvss_availability)
+```
+
+## 11. Vulnerability Status
+
+```{r vulnerability-status}
+cvss_availability %>%
+  group_by(vuln_status) %>%
+  summarise(
+    total = n(),
+    missing_cvss = sum(!has_cvss),
+    percent_missing = round(mean(!has_cvss) * 100, 2)
+  ) %>%
+  arrange(desc(total))
+```
+
+## 12. Inspect a Scored Vulnerability
+
+```{r inspect-scored-cve}
+scored_index <- which(cvss_availability$has_v31)[1]
+
+scored_cve <- nvd_raw[[scored_index]]$cve
+
+scored_cve$id
+
+scored_cve$metrics$cvssMetricV31
+```
+
