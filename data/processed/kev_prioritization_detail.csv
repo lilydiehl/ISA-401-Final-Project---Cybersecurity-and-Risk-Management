@@ -1,0 +1,201 @@
+cve_id,kev_vendor,kev_product,kev_vulnerability_name,severity,cvss_score,epss_score,kev_known_ransomware,rank_cvss,rank_epss,rank_cvss_then_epss,rank_combined,cvss_caught_10,cvss_caught_20,cvss_caught_30,epss_caught_10,epss_caught_20,epss_caught_30
+CVE-2025-53770,Microsoft,SharePoint,Microsoft SharePoint Deserialization of Untrusted Data Vulnerability,Critical,9.8,0.99999,TRUE,3940,1,350,149,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-59287,Microsoft,Windows,Microsoft Windows Server Update Service (WSUS) Deserialization of Untrusted Data Vulnerability,Critical,9.8,0.99997,FALSE,4268,2,351,150,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-49704,Microsoft,SharePoint,Microsoft SharePoint Code Injection Vulnerability,High,8.8,0.99996,TRUE,8644,3,6523,1581,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-13159,Ivanti,Endpoint Manager (EPM),Ivanti Endpoint Manager (EPM) Absolute Path Traversal Vulnerability,High,7.5,0.99993,FALSE,16259,4,16025,7153,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-3248,Langflow,Langflow,Langflow Missing Authentication Vulnerability,Critical,9.8,0.99992,TRUE,2709,5,352,151,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-22457,Ivanti,"Connect Secure, Policy Secure, and ZTA Gateways","Ivanti Connect Secure, Policy Secure, and ZTA Gateways Stack-Based Buffer Overflow Vulnerability",Critical,9.8,0.99981,TRUE,2016,6,353,152,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-0282,Ivanti,"Connect Secure, Policy Secure, and ZTA Gateways","Ivanti Connect Secure, Policy Secure, and ZTA Gateways Stack-Based Buffer Overflow Vulnerability",Critical,9,0.9998,TRUE,6414,7,6401,518,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-31161,CrushFTP,CrushFTP,CrushFTP Authentication Bypass Vulnerability,Critical,9.8,0.99975,TRUE,2617,8,354,153,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24813,Apache,Tomcat,Apache Tomcat Path Equivalence Vulnerability,Critical,9.8,0.99942,FALSE,2155,9,355,154,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-4427,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile (EPMM) Authentication Bypass Vulnerability,High,7.5,0.99927,FALSE,18088,10,16026,7154,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-5777,Citrix,NetScaler ADC and Gateway,Citrix NetScaler ADC and Gateway Out-of-Bounds Read Vulnerability,High,7.5,0.99922,TRUE,18674,11,16027,7157,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-25257,Fortinet,FortiWeb,Fortinet FortiWeb SQL Injection Vulnerability,Critical,9.8,0.99921,FALSE,2179,12,356,155,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24893,XWiki,Platform,XWiki Platform Eval Injection Vulnerability,Critical,9.8,0.99876,FALSE,2158,14,357,156,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-49706,Microsoft,SharePoint,Microsoft SharePoint Improper Authentication Vulnerability,Medium,6.5,0.99863,TRUE,26863,15,24455,12056,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-10035,Fortra,GoAnywhere MFT,Fortra GoAnywhere MFT Deserialization of Untrusted Data Vulnerability,Critical,9.8,0.99836,TRUE,1043,16,358,158,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-32432,Craft CMS,Craft CMS,Craft CMS Code Injection Vulnerability,Critical,10,0.99792,FALSE,85,17,1,1,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-61882,Oracle,E-Business Suite,Oracle E-Business Suite Unspecified Vulnerability,Critical,9.8,0.9979,TRUE,4385,18,359,159,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-55182,Meta,React Server Components,Meta React Server Components Remote Code Execution Vulnerability,Critical,10,0.99731,TRUE,176,19,2,2,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-31324,SAP,NetWeaver,SAP NetWeaver Unrestricted File Upload Vulnerability,Critical,9.8,0.99664,TRUE,2629,20,360,160,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-48703,CWP,Control Web Panel,CWP Control Web Panel OS Command Injection Vulnerability,Critical,9,0.99659,FALSE,6462,21,6402,526,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-49113,Roundcube,Webmail,RoundCube Webmail Deserialization of Untrusted Data Vulnerability,High,8.8,0.99604,FALSE,8613,22,6524,1587,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-0108,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS Authentication Bypass Vulnerability,Critical,9.1,0.99146,FALSE,5998,25,5890,493,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-32433,Erlang,Erlang/OTP,Erlang Erlang/OTP SSH Server Missing Authentication for Critical Function Vulnerability,Critical,10,0.98924,FALSE,86,26,3,3,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-6218,RARLAB,WinRAR,RARLAB WinRAR Path Traversal Vulnerability,High,7.8,0.98795,FALSE,15271,27,12300,4916,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2024-50603,Aviatrix,Controllers,Aviatrix Controllers OS Command Injection Vulnerability,Critical,9.8,0.9849,FALSE,757,28,362,162,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-68613,n8n,n8n,n8n Improper Control of Dynamically-Managed Code Resources Vulnerability,High,8.8,0.97976,FALSE,9406,29,6525,1589,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-20281,Cisco,Identity Services Engine,Cisco Identity Services Engine Injection Vulnerability,Critical,10,0.9776,FALSE,52,30,4,4,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-34028,Commvault,Command Center,Commvault Command Center Path Traversal Vulnerability,Critical,10,0.97604,FALSE,91,32,6,6,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-2747,Kentico,Xperience CMS,Kentico Xperience CMS Authentication Bypass Using an Alternate Path or Channel Vulnerability,Critical,9.8,0.97166,FALSE,2374,34,363,163,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-5086,Dassault Systèmes,DELMIA Apriso,Dassault Systèmes DELMIA Apriso Deserialization of Untrusted Data Vulnerability,Critical,9,0.97155,FALSE,6464,35,6403,534,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2023-52163,Digiever,DS-2105 Pro,Digiever DS-2105 Pro Missing Authorization Vulnerability,High,8.8,0.97115,FALSE,6618,36,6526,1591,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-57727,SimpleHelp,SimpleHelp,SimpleHelp Path Traversal Vulnerability,High,7.5,0.96922,TRUE,16686,38,16028,7176,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-11371,Gladinet,CentreStack and Triofox,Gladinet CentreStack and Triofox Files or Directories Accessible to External Parties Vulnerability,High,7.5,0.96318,FALSE,16881,39,16029,7177,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-54068,Laravel,Livewire,Laravel Livewire Code Injection Vulnerability,Critical,9.8,0.96284,FALSE,3967,40,364,164,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-61884,Oracle,E-Business Suite,Oracle E-Business Suite Server-Side Request Forgery (SSRF) Vulnerability,High,7.5,0.96219,TRUE,18935,41,16030,7178,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2024-55591,Fortinet,FortiOS and FortiProxy,Fortinet FortiOS and FortiProxy Authentication Bypass Vulnerability,Critical,9.8,0.95938,TRUE,827,42,365,165,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-12480,Gladinet,Triofox,Gladinet Triofox Improper Access Control Vulnerability,Critical,9.1,0.95748,FALSE,6016,43,5891,501,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-54236,Adobe,Commerce and Magento,Adobe Commerce and Magento Improper Input Validation Vulnerability,Critical,9.1,0.95726,FALSE,6274,44,5892,502,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24016,Wazuh,Wazuh Server,Wazuh Server Deserialization of Untrusted Data Vulnerability,Critical,9.9,0.95473,FALSE,247,45,219,15,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-26399,SolarWinds,Web Help Desk,SolarWinds Web Help Desk Deserialization of Untrusted Data Vulnerability,Critical,9.8,0.95456,TRUE,2273,46,366,166,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-53704,SonicWall,SonicOS,SonicWall SonicOS SSLVPN Improper Authentication Vulnerability,Critical,9.8,0.95314,TRUE,789,47,367,167,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-30406,Gladinet,CentreStack,Gladinet CentreStack and Triofox Use of Hard-coded Cryptographic Key Vulnerability,Critical,9.8,0.94728,FALSE,2578,48,368,168,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-47812,Wing FTP Server,Wing FTP Server,Wing FTP Server Improper Neutralization of Null Byte or NUL Character Vulnerability,Critical,10,0.94656,FALSE,134,49,7,7,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-48248,NAKIVO,Backup and Replication,NAKIVO Backup and Replication Absolute Path Traversal Vulnerability,High,8.6,0.94356,FALSE,10189,50,10153,1831,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-8088,RARLAB,WinRAR,RARLAB WinRAR Path Traversal Vulnerability,High,8.8,0.94287,TRUE,9640,51,6527,1594,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-57819,Sangoma,FreePBX,Sangoma FreePBX Authentication Bypass Vulnerability,Critical,9.8,0.94164,FALSE,4220,52,369,169,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-34291,Langflow,Langflow,Langflow Origin Validation Error Vulnerability,High,8.8,0.93656,FALSE,8248,53,6528,1597,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-4008,Smartbedded,Meteobridge,Smartbedded Meteobridge Command Injection Vulnerability,High,8.8,0.93526,FALSE,8359,54,6529,1598,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-54309,CrushFTP,CrushFTP,CrushFTP Unprotected Alternate Channel Vulnerability,Critical,9.8,0.93473,FALSE,3979,55,370,170,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-11953,React Native Community,CLI,React Native Community CLI OS Command Injection Vulnerability,Critical,9.8,0.93379,FALSE,1415,57,371,171,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-9242,WatchGuard,Firebox,WatchGuard Firebox Out-of-Bounds Write Vulnerability,Critical,9.8,0.92455,FALSE,5138,58,372,172,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-8110,Gogs,Gogs,Gogs Path Traversal Vulnerability,High,8.8,0.92263,FALSE,9644,59,6530,1603,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-64446,Fortinet,FortiWeb,Fortinet FortiWeb Path Traversal Vulnerability,Critical,9.8,0.91999,FALSE,4522,60,373,173,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-58136,Yiiframework,Yii,Yiiframework Yii Improper Protection of Alternate Path Vulnerability,Critical,9.8,0.9185,FALSE,906,61,374,174,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-13160,Ivanti,Endpoint Manager (EPM),Ivanti Endpoint Manager (EPM) Absolute Path Traversal Vulnerability,High,7.5,0.90985,FALSE,16260,62,16031,7188,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-37164,Hewlett Packard Enterprise (HPE),OneView,Hewlett Packard Enterprise (HPE) OneView Code Injection Vulnerability,Critical,9.8,0.90239,FALSE,2923,63,375,175,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-13161,Ivanti,Endpoint Manager (EPM),Ivanti Endpoint Manager (EPM) Absolute Path Traversal Vulnerability,High,7.5,0.89809,FALSE,16261,64,16032,7190,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-61757,Oracle,Fusion Middleware,Oracle Fusion Middleware Missing Authentication for Critical Function Vulnerability,Critical,9.8,0.89758,FALSE,4382,65,376,176,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-64328,Sangoma,FreePBX,Sangoma FreePBX OS Command Injection Vulnerability,High,7.2,0.88015,FALSE,20801,67,20048,7919,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-4428,Ivanti,Endpoint Manager Mobile (EPMM),Ivanti Endpoint Manager Mobile (EPMM) Code Injection Vulnerability,High,8.8,0.88003,FALSE,8447,68,6531,1605,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-29635,D-Link,DIR-823X,D-Link DIR-823X Command Injection Vulnerability,High,7.2,0.87944,FALSE,20534,69,20049,7921,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-20362,Cisco,Secure Firewall Adaptive Security Appliance and Secure Firewall Threat Defense,Cisco Secure Firewall Adaptive Security (ASA) Appliance and Secure Firewall Threat Defense (FTD) Missing Authorization Vulnerability,High,8.6,0.87906,FALSE,10261,70,10154,1841,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-52691,SmarterTools,SmarterMail,SmarterTools SmarterMail Unrestricted Upload of File with Dangerous Type Vulnerability,Critical,10,0.86609,TRUE,159,72,9,9,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-34026,Versa,Concerto,Versa Concerto Improper Authentication Vulnerability,High,7.5,0.85226,FALSE,17811,75,16033,7194,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-33053,Microsoft,Windows,Microsoft Windows External Control of File Name or Path Vulnerability,High,8.8,0.84528,FALSE,8202,77,6533,1608,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-33073,Microsoft,Windows,Microsoft Windows SMB Client Improper Access Control Vulnerability,High,8.8,0.83933,FALSE,8205,79,6534,1611,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-54253,Adobe,Experience Manager (AEM) Forms,Adobe Experience Manager Forms Code Execution Vulnerability,Critical,10,0.80088,FALSE,167,86,11,11,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-68461,Roundcube,Webmail,RoundCube Webmail Cross-site Scripting Vulnerability,Medium,6.1,0.79062,FALSE,31219,88,29501,13670,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-14847,MongoDB,MongoDB and MongoDB Server,MongoDB and MongoDB Server Improper Handling of Length Parameter Inconsistency Vulnerability,High,7.5,0.78501,FALSE,17021,91,16034,7198,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-6204,Dassault Systèmes,DELMIA Apriso,Dassault Systèmes DELMIA Apriso Code Injection Vulnerability,High,8,0.76762,FALSE,12255,96,12082,2952,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-31125,Vite,Vitejs,Vite Vitejs Improper Access Control Vulnerability,High,7.5,0.74939,FALSE,17678,106,16035,7201,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-20337,Cisco,Identity Services Engine,Cisco Identity Services Engine Injection Vulnerability,Critical,10,0.74499,FALSE,55,108,12,12,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-1316,Edimax,IC-7100 IP Camera,Edimax IC-7100 IP Camera OS Command Injection Vulnerability,Critical,9.8,0.74482,FALSE,1547,109,392,192,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-30066,tj-actions,changed-files GitHub Action,tj-actions/changed-files GitHub Action Embedded Malicious Code Vulnerability,High,8.6,0.7443,FALSE,10307,110,10155,1870,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-2746,Kentico,Xperience CMS,Kentico Xperience CMS Authentication Bypass Using an Alternate Path or Channel Vulnerability,Critical,9.8,0.74055,FALSE,2372,111,393,193,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-20333,Cisco,Secure Firewall Adaptive Security Appliance and Secure Firewall Threat Defense,Cisco Secure Firewall Adaptive Security Appliance (ASA) and Secure Firewall Threat Defense (FTD) Buffer Overflow Vulnerability,Critical,9.9,0.7383,FALSE,239,113,221,22,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-59718,Fortinet,Multiple Products,Fortinet Multiple Products Improper Verification of Cryptographic Signature Vulnerability,Critical,9.8,0.7007,FALSE,4292,121,399,199,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-6205,Dassault Systèmes,DELMIA Apriso,Dassault Systèmes DELMIA Apriso Missing Authorization Vulnerability,Critical,9.1,0.67159,FALSE,6329,132,5894,536,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-57726,SimpleHelp,SimpleHelp,SimpleHelp Missing Authorization Vulnerability,Critical,9.9,0.66414,TRUE,225,133,223,25,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-2776,SysAid,SysAid On-Prem,SysAid On-Prem Improper Restriction of XML External Entity Reference Vulnerability,Critical,9.8,0.65794,FALSE,2418,135,404,204,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-43300,Apple,"iOS, iPadOS, and macOS","Apple iOS, iPadOS, and macOS Out-of-Bounds Write Vulnerability",Critical,10,0.65624,FALSE,123,136,13,13,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-57728,SimpleHelp,SimpleHelp,SimpleHelp Path Traversal Vulnerability,High,7.2,0.64468,TRUE,20241,139,20051,7944,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-47813,Wing FTP Server,Wing FTP Server,Wing FTP Server Information Disclosure Vulnerability,Medium,4.3,0.63496,FALSE,44899,145,43389,20127,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-24054,Microsoft,Windows,Microsoft Windows NTLM Hash Disclosure Spoofing Vulnerability,Medium,5.4,0.6227,FALSE,37556,153,36649,17302,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-58360,OSGeo,GeoServer,OSGeo GeoServer Improper Restriction of XML External Entity Reference Vulnerability,Critical,9.8,0.61169,FALSE,4229,158,411,211,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-53690,Sitecore,Multiple Products,Sitecore Multiple Products Deserialization of Untrusted Data Vulnerability,Critical,9,0.60855,FALSE,6465,159,6404,586,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-54085,AMI,MegaRAC SPx,AMI MegaRAC SPx Authentication Bypass by Spoofing Vulnerability,Critical,9.8,0.60747,FALSE,793,160,412,212,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-62593,Ray-Project,Ray,Ray-Project Ray Code Injection Vulnerability,High,8.8,0.6015,FALSE,9195,163,6537,1637,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-14611,Gladinet,CentreStack and Triofox,Gladinet CentreStack and Triofox Hard Coded Cryptographic Vulnerability,Critical,9.8,0.5622,FALSE,1724,177,414,214,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-25181,Advantive,VeraCore,Advantive VeraCore SQL Injection Vulnerability,High,7.5,0.54836,FALSE,17311,183,16046,7252,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-58034,Fortinet,FortiWeb,Fortinet FortiWeb OS Command Injection Vulnerability,High,7.2,0.54724,FALSE,20739,184,20055,7973,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-32463,Sudo,Sudo,Sudo Inclusion of Functionality from Untrusted Control Sphere Vulnerability,High,7.8,0.5381,FALSE,14076,190,12303,5044,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-68645,Synacor,Zimbra Collaboration Suite (ZCS),Synacor Zimbra Collaboration Suite (ZCS) PHP Remote File Inclusion Vulnerability,High,8.8,0.51424,FALSE,9408,195,6540,1649,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-0411,7-Zip,7-Zip,7-Zip Mark of the Web Bypass Vulnerability,High,7,0.45986,FALSE,23232,220,23192,9634,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-9377,TP-Link,Multiple Routers,TP-Link Archer C7(EU) and TL-WR841N/ND(MS) OS Command Injection Vulnerability,High,7.2,0.44258,FALSE,20890,228,20057,8002,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-2775,SysAid,SysAid On-Prem,SysAid On-Prem Improper Restriction of XML External Entity Reference Vulnerability,High,7.5,0.4382,FALSE,17490,234,16051,7264,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-14174,Google,Chromium,Google Chromium Out of Bounds Memory Access Vulnerability,High,8.8,0.43263,FALSE,7524,237,6544,1663,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-20352,Cisco,IOS and IOS XE,Cisco IOS and IOS XE Software SNMP Denial of Service and Remote Code Execution Vulnerability,High,7.7,0.43162,FALSE,15697,238,15644,5168,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-0994,Trimble,Cityworks,Trimble Cityworks Deserialization Vulnerability,High,8.8,0.36663,FALSE,7032,275,6550,1679,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21042,Samsung,Mobile Devices,Samsung Mobile Devices Out-of-Bounds Write Vulnerability,Critical,9.8,0.35679,FALSE,1980,282,449,252,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-54948,Trend Micro,Apex One,Trend Micro Apex One OS Command Injection Vulnerability,Critical,9.8,0.32872,FALSE,4061,303,458,262,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-32756,Fortinet,Multiple Products,Fortinet Multiple Products Stack-Based Buffer Overflow Vulnerability,Critical,9.8,0.30944,FALSE,2729,316,464,268,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-57968,Advantive,VeraCore,Advantive VeraCore Unrestricted File Upload Vulnerability,High,8.8,0.30933,FALSE,6932,317,6556,1697,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-20393,Cisco,Multiple Products,Cisco Multiple Products Improper Input Validation Vulnerability,Critical,10,0.30395,FALSE,56,321,21,26,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-26633,Microsoft,Windows,Microsoft Windows Management Console (MMC) Improper Neutralization Vulnerability,High,7,0.30391,TRUE,23295,322,23193,9682,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-14733,WatchGuard,Firebox,WatchGuard Firebox Out of Bounds Write Vulnerability,Critical,9.8,0.29517,TRUE,1759,326,466,270,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-42999,SAP,NetWeaver,SAP NetWeaver Deserialization Vulnerability,Critical,9.1,0.29249000000000003,TRUE,6181,328,5898,617,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-27363,FreeType,FreeType,FreeType Out-of-Bounds Write Vulnerability,High,8.1,0.27775,FALSE,11521,346,11242,2987,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-30397,Microsoft,Windows,Microsoft Windows Scripting Engine Type Confusion Vulnerability,High,7.5,0.27465,FALSE,17612,350,16063,7339,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-23006,SonicWall,SMA1000 Appliances,SonicWall SMA1000 Appliances Deserialization Vulnerability,Critical,9.8,0.26561,TRUE,2055,361,472,276,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-7775,Citrix,NetScaler,Citrix NetScaler Memory Overflow Vulnerability,Critical,9.8,0.24346,FALSE,4885,389,478,282,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-40891,Zyxel,DSL CPE Devices,Zyxel DSL CPE OS Command Injection Vulnerability,High,8.8,0.22748,FALSE,6797,416,6580,1755,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-4632,Samsung,MagicINFO 9 Server,Samsung MagicINFO 9 Server Path Traversal Vulnerability,Critical,9.8,0.22377,FALSE,3458,423,486,290,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-23209,Craft CMS,Craft CMS,Craft CMS Code Injection Vulnerability,High,8.1,0.22101,FALSE,11460,429,11245,3037,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-31200,Apple,Multiple Products,Apple Multiple Products Memory Corruption Vulnerability,Critical,9.8,0.20898,FALSE,2624,455,498,303,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-40890,Zyxel,DSL CPE Devices,Zyxel DSL CPE OS Command Injection Vulnerability,High,8.8,0.20734,FALSE,6796,456,6583,1766,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-29824,Microsoft,Windows,Microsoft Windows Common Log File System (CLFS) Driver Use-After-Free Vulnerability,High,7.8,0.19254,TRUE,13978,484,12305,5230,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-43529,Apple,Multiple Products,Apple Multiple Products Use-After-Free WebKit Vulnerability,High,8.8,0.18857,FALSE,8439,491,6586,1776,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-6558,Google,Chromium,Google Chromium ANGLE and GPU Improper Input Validation Vulnerability,High,8.8,0.17865,FALSE,9295,514,6592,1788,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24085,Apple,Multiple Products,Apple Multiple Products Use-After-Free Vulnerability,Critical,10,0.17537,FALSE,67,524,32,37,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-6554,Google,Chromium V8,Google Chromium V8 Type Confusion Vulnerability,High,8.1,0.15455,FALSE,12022,580,11247,3133,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-55177,Meta Platforms,WhatsApp,Meta Platforms WhatsApp Incorrect Authorization Vulnerability,Medium,5.4,0.14963,FALSE,38643,598,36663,17476,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-31201,Apple,Multiple Products,Apple Multiple Products Arbitrary Read and Write Vulnerability,Critical,9.8,0.13973,FALSE,2625,632,537,346,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-41244,Broadcom,VMware Aria Operations and VMware Tools,Broadcom VMware Aria Operations and VMware Tools Privilege Defined with Unsafe Actions Vulnerability,High,7.8,0.13737,FALSE,14611,644,12308,5373,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-48927,TeleMessage,TM SGNL,TeleMessage TM SGNL Initialization of a Resource with an Insecure Default Vulnerability,Medium,5.3,0.12152,FALSE,40596,718,39373,18301,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-2783,Google,Chromium Mojo,Google Chromium Mojo Sandbox Escape Vulnerability,High,8.3,0.10674,FALSE,10905,791,10878,2597,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21333,Microsoft,Windows,Microsoft Windows Hyper-V NT Kernel Integration VSP Heap-based Buffer Overflow Vulnerability,High,7.8,0.10066,FALSE,13475,833,12309,5494,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24990,Microsoft,Windows,Microsoft Windows Untrusted Pointer Dereference Vulnerability,High,7.8,0.09794,FALSE,13801,850,12310,5519,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-6543,Citrix,NetScaler ADC and Gateway,Citrix NetScaler ADC and Gateway Buffer Overflow Vulnerability,Critical,9.8,0.09576,FALSE,4577,860,587,412,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-10585,Google,Chromium V8,Google Chromium V8 Type Confusion Vulnerability,Critical,9.8,0.09425,FALSE,1134,871,591,416,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-5419,Google,Chromium V8,Google Chromium V8 Out-of-Bounds Read and Write Vulnerability,High,8.8,0.07553,FALSE,8787,995,6688,2017,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24472,Fortinet,FortiOS and FortiProxy,Fortinet FortiOS and FortiProxy Authentication Bypass Vulnerability,High,8.1,0.07188,TRUE,11476,1042,11261,3389,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-47827,IGEL,IGEL OS,IGEL OS Use of a Key Past its Expiration Date Vulnerability,Medium,4.6,0.06514,FALSE,43080,1108,42968,19313,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-66644,Array Networks,ArrayOS AG,Array Networks ArrayOS AG OS Command Injection Vulnerability,Critical,9.8,0.05744,FALSE,4640,1170,657,507,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-54313,Prettier,eslint-config-prettier,Prettier eslint-config-prettier Embedded Malicious Code Vulnerability,High,7.5,0.05125,FALSE,18486,1239,16119,7773,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-41450,Danfoss,AK-SM 800A Series,Danfoss AK-SM 800A Series Improper Authentication Vulnerability,High,7.5,0.05092,FALSE,18006,1242,16120,7775,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-13223,Google,Chromium V8,Google Chromium V8 Type Confusion Vulnerability,High,8.8,0.04948,FALSE,7429,1265,6756,2164,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-60710,Microsoft,Windows,Microsoft Windows Link Following Vulnerability,High,7.8,0.0472,TRUE,15216,1286,12318,5733,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-62215,Microsoft,Windows,Microsoft Windows Race Condition Vulnerability,High,7,0.04566,FALSE,23479,1311,23195,10347,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-24200,Apple,iOS and iPadOS,Apple iOS and iPadOS Incorrect Authorization Vulnerability,Medium,6.1,0.04496,FALSE,30272,1316,29521,14279,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-48384,Git,Git,Git Link Following Vulnerability,High,8,0.04484,FALSE,12210,1317,12094,3705,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2023-43000,Apple,Multiple Products,Apple Multiple products Use-After-Free Vulnerability,High,8.8,0.04296,FALSE,6600,1338,6778,2221,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-2749,Kentico,Kentico Xperience,Kentico Xperience Path Traversal Vulnerability,High,7.2,0.04163,FALSE,20518,1354,20118,8693,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-27915,Synacor,Zimbra Collaboration Suite (ZCS),Synacor Zimbra Collaboration Suite (ZCS) Cross-site Scripting Vulnerability,Medium,5.4,0.04064,FALSE,37684,1368,36679,17805,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-8876,N-able,N-Central,N-able N-Central Command Injection Vulnerability,High,8.8,0.04006,FALSE,9739,1374,6790,2249,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24985,Microsoft,Windows,Microsoft Windows Fast FAT File System Driver Integer Overflow Vulnerability,High,7.8,0.0389,FALSE,13800,1387,12323,5785,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24201,Apple,Multiple Products,Apple Multiple Products WebKit Out-of-Bounds Write Vulnerability,Critical,10,0.03879,FALSE,68,1390,60,73,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-3935,ConnectWise,ScreenConnect,ConnectWise ScreenConnect Improper Authentication Vulnerability,High,7.2,0.03597,FALSE,20607,1444,20121,8751,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-35939,Craft CMS,Craft CMS,Craft CMS External Control of Assumed-Immutable Web Parameter Vulnerability,Medium,5.3,0.03504,FALSE,40381,1464,39389,18617,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-62221,Microsoft,Windows,Microsoft Windows Use After Free Vulnerability,High,7.8,0.03384,FALSE,15280,1491,12329,5860,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-42599,Qualitia,Active! Mail,Qualitia Active! Mail Stack-Based Buffer Overflow Vulnerability,Critical,9.8,0.03383,FALSE,3163,1492,733,638,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2024-10441,Synology,DiskStation Manager (DSM),Synology DiskStation Manager (DSM) Improper Encoding or Escaping of Output Vulnerability,Critical,9.8,0.0309,TRUE,537,1577,759,682,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-39682,Linux,Kernel,Linux Kernel Improper Check for Unusual or Exceptional Conditions Vulnerability,Critical,9.8,0.03011,FALSE,2986,1603,766,692,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-59230,Microsoft,Windows,Microsoft Windows Improper Access Control Vulnerability,High,7.8,0.029760000000000002,FALSE,15178,1614,12334,5898,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-61932,Motex,LANSCOPE Endpoint Manager,Motex LANSCOPE Endpoint Manager Improper Verification of Source of a Communication Channel Vulnerability,Critical,9.8,0.02866,FALSE,4386,1650,779,714,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-40602,SonicWall,SMA1000 appliance,SonicWall SMA1000 Missing Authorization Vulnerability,Medium,6.6,0.02766,FALSE,24405,1689,24315,11039,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-3928,Commvault,Web Server,Commvault Web Server Unspecified Vulnerability,High,8.8,0.02577,FALSE,8326,1773,6884,2513,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-32975,Quest,KACE Systems Management Appliance (SMA),Quest KACE Systems Management Appliance (SMA) Improper Authentication Vulnerability,Critical,10,0.02575,FALSE,89,1775,67,82,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-30154,reviewdog,action-setup GitHub Action,reviewdog/action-setup GitHub Action Embedded Malicious Code Vulnerability,High,8.6,0.02485,FALSE,10308,1817,10179,2892,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-22224,VMware,ESXi and Workstation,VMware ESXi and Workstation TOCTOU Race Condition Vulnerability,High,8.2,0.02415,FALSE,11045,1861,10973,3371,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24983,Microsoft,Windows,Microsoft Windows Win32k Use-After-Free Vulnerability,High,7,0.02391,FALSE,23287,1870,23198,10631,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-22226,VMware,"ESXi, Workstation, and Fusion","VMware ESXi, Workstation, and Fusion Information Disclosure Vulnerability",Medium,6,0.02367,FALSE,31372,1887,31326,14593,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-8875,N-able,N-Central,N-able N-Central Insecure Deserialization Vulnerability,High,7.8,0.0235,FALSE,15598,1900,12347,6110,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-32706,Microsoft,Windows,Microsoft Windows Common Log File System (CLFS) Driver Heap-Based Buffer Overflow Vulnerability,High,7.8,0.02333,FALSE,14081,1908,12348,6111,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21391,Microsoft,Windows,Microsoft Windows Storage Link Following Vulnerability,High,7.1,0.02322,FALSE,21251,1910,20920,10485,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-53521,F5,BIG-IP,F5 BIG-IP Stack-Based Buffer Overflow Vulnerability,Critical,9.8,0.0231,FALSE,3912,1921,847,811,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21043,Samsung,Mobile Devices,Samsung Mobile Devices Out-of-Bounds Write Vulnerability,Critical,9.8,0.02216,FALSE,1981,1966,861,831,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24993,Microsoft,Windows,Microsoft Windows NTFS Heap-Based Buffer Overflow Vulnerability,High,7.8,0.02216,FALSE,13802,1967,12351,6141,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21418,Microsoft,Windows,Microsoft Windows Ancillary Function Driver for WinSock Heap-Based Buffer Overflow Vulnerability,High,7.8,0.02149,FALSE,13507,2015,12353,6225,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-24991,Microsoft,Windows,Microsoft Windows NTFS Out-Of-Bounds Read Vulnerability,Medium,5.5,0.02018,FALSE,35010,2103,32337,17000,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-24984,Microsoft,Windows,Microsoft Windows NTFS Information Disclosure Vulnerability,Medium,4.6,0.01994,FALSE,43025,2117,42970,19786,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-0111,Palo Alto Networks,PAN-OS,Palo Alto Networks PAN-OS File Read Vulnerability,Medium,6.5,0.01957,FALSE,24950,2147,24520,13163,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-59689,Libraesva,Email Security Gateway,Libraesva Email Security Gateway Command Injection Vulnerability,Medium,6.1,0.01956,FALSE,30950,2148,29526,14683,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-27920,Srimax,Output Messenger,Srimax Output Messenger Directory Traversal Vulnerability,High,8.8,0.01935,FALSE,7963,2168,6944,2762,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-30400,Microsoft,Windows,Microsoft Windows DWM Core Library Use-After-Free Vulnerability,High,7.8,0.01933,FALSE,14020,2169,12357,6298,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-32709,Microsoft,Windows,Microsoft Windows Ancillary Function Driver for WinSock Use-After-Free Vulnerability,High,7.8,0.01818,FALSE,14083,2268,12361,6354,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21590,Juniper,Junos OS,Juniper Junos OS Improper Isolation or Compartmentalization Vulnerability,Medium,4.4,0.01749,FALSE,43283,2329,43171,20033,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-48700,Synacor,Zimbra Collaboration Suite (ZCS),Synacor Zimbra Collaboration Suite (ZCS) Cross-site Scripting Vulnerability,Medium,6.1,0.01722,FALSE,30712,2366,29527,14768,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-31277,Apple,Multiple Products,Apple Multiple Products Buffer Overflow Vulnerability,High,8.8,0.01678,FALSE,8073,2416,6993,2901,FALSE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-39964,Linux,Kernel,Linux Kernel Race Condition Vulnerability,Medium,5.5,0.01607,FALSE,36102,2516,32341,17150,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-24989,Microsoft,Power Pages,Microsoft Power Pages Improper Access Control Vulnerability,Critical,9.8,0.01588,FALSE,2165,2532,1000,1005,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21334,Microsoft,Windows,Microsoft Windows Hyper-V NT Kernel Integration VSP Use-After-Free Vulnerability,High,7.8,0.01573,FALSE,13476,2551,12365,6543,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-32701,Microsoft,Windows,Microsoft Windows Common Log File System (CLFS) Driver Use-After-Free Vulnerability,High,7.8,0.01416,FALSE,14077,2800,12367,6655,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-21335,Microsoft,Windows,Microsoft Windows Hyper-V NT Kernel Integration VSP Use-After-Free Vulnerability,High,7.8,0.01413,FALSE,13477,2803,12368,6656,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-38352,Linux,Kernel,Linux Kernel Time-of-Check Time-of-Use (TOCTOU) Race Condition Vulnerability,High,7.8,0.0139,FALSE,14311,2839,12370,6677,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-59374,ASUS,Live Update,ASUS Live Update Embedded Malicious Code Vulnerability,Critical,9.8,0.01211,FALSE,4275,3282,1176,1233,TRUE,TRUE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-42884,SAP,NetWeaver,SAP NetWeaver Improper Neutralization of Special Elements in Data Query Logic Vulnerability,Medium,6.5,0.01102,FALSE,26495,3722,24627,13877,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-27038,Qualcomm,Multiple Chipsets,Qualcomm Multiple Chipsets Use-After-Free Vulnerability,High,7.5,0.01044,FALSE,17435,4031,16435,9487,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-22225,VMware,ESXi,VMware ESXi Arbitrary Write Vulnerability,High,8.2,0.01016,TRUE,11046,4187,10982,4759,FALSE,FALSE,TRUE,TRUE,TRUE,TRUE
+CVE-2025-43200,Apple,Multiple Products,Apple Multiple Products Unspecified Vulnerability,Medium,4.2,0.00999,FALSE,45808,4266,45769,22483,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE
+CVE-2025-21479,Qualcomm,Multiple Chipsets,Qualcomm Multiple Chipsets Incorrect Authorization Vulnerability,High,8.6,0.00783,FALSE,10262,6099,10220,5545,FALSE,FALSE,TRUE,FALSE,TRUE,TRUE
+CVE-2025-1976,Broadcom,Brocade Fabric OS,Broadcom Brocade Fabric OS Code Injection Vulnerability,Medium,6.7,0.0069,FALSE,24089,7451,24023,13849,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE
+CVE-2025-48543,Android,Runtime,Android Runtime Use-After-Free Vulnerability,High,8.8,0.00657,FALSE,8597,8071,7964,6361,FALSE,TRUE,TRUE,FALSE,TRUE,TRUE
+CVE-2025-48928,TeleMessage,TM SGNL,TeleMessage TM SGNL Exposure of Core Dump File to an Unauthorized Control Sphere Vulnerability,Medium,4,0.00577,FALSE,45981,10219,45914,26566,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE
+CVE-2025-47729,TeleMessage,TM SGNL,TeleMessage TM SGNL Hidden Functionality Vulnerability,Medium,4.9,0.00463,FALSE,41834,15250,41756,27219,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
+CVE-2025-43520,Apple,Multiple Products,Apple Multiple Products Classic Buffer Overflow Vulnerability,Medium,5.5,0.00441,FALSE,36225,16430,32571,24446,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
+CVE-2025-21480,Qualcomm,Multiple Chipsets,Qualcomm Multiple Chipsets Incorrect Authorization Vulnerability,High,8.6,0.00432,FALSE,10263,16993,10315,11727,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE
+CVE-2025-43510,Apple,Multiple Products,Apple Multiple Products Improper Locking Vulnerability,High,7.8,0.00369,FALSE,14654,21457,12934,16348,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
+CVE-2025-48572,Android,Framework,Android Framework Privilege Escalation Vulnerability,High,7.8,0.00273,FALSE,14844,30315,13399,20188,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE
+CVE-2025-48633,Android,Framework,Android Framework Information Disclosure Vulnerability,Medium,5.5,0.00255,FALSE,36315,32933,33530,37356,FALSE,FALSE,FALSE,FALSE,FALSE,FALSE

@@ -1,0 +1,312 @@
+---
+title: "05 Prioritization Comparison"
+output:
+  html_document:
+    toc: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+
+library(tidyverse)
+library(rprojroot)
+library(knitr)
+
+root <- find_root(is_git_root)
+
+processed_dir <- file.path(root, "data", "processed")
+```
+
+## Purpose
+
+This file answers the main research question. A security team can only fix part of its vulnerabilities, so we pretend it has the capacity to fix 10%, 20%, or 30% of them. We rank the vulnerabilities in four different ways, take the top 10%, 20%, and 30% from each ranking, and count how many CISA KEV vulnerabilities (the ones confirmed to be exploited in the wild) each method catches.
+
+KEV is used as the "answer key" because it is the only source that confirms real exploitation. A method that catches more KEV vulnerabilities with the same capacity sends the team's limited time to the vulnerabilities attackers actually use.
+
+## Prioritization Methods
+
+| Method | How vulnerabilities are ranked |
+|---|---|
+| CVSS only | Highest CVSS severity score first. Ties are broken by CVE ID, which is a neutral order that uses no exploitation information. |
+| EPSS only | Highest EPSS predicted exploitation probability first. Ties are broken by CVE ID. |
+| CVSS, then EPSS | Highest CVSS score first, and EPSS decides the order among vulnerabilities with the same CVSS score. This is the smallest possible change to a severity-based process. |
+| Combined (equal weight) | Each vulnerability gets a CVSS percentile and an EPSS percentile (0 to 1). The combined score is the average of the two, so severity and exploitation likelihood count equally. Ties are broken by CVE ID. |
+
+Only vulnerabilities with both a CVSS and an EPSS score (`eligible_for_comparison = TRUE`) are ranked, so every method is compared on the same population. Capacity is rounded up, so 10% of 47,253 is 4,726 vulnerabilities.
+
+**Why tie-breaking matters.** CVSS scores repeat a lot: thousands of vulnerabilities share a score of 9.8, which is more than a 10% capacity can hold. Under "CVSS only", which of those 9.8 vulnerabilities make the cut is effectively arbitrary. We break ties by CVE ID so the CVSS-only method gets no help from exploitation data, and we include "CVSS, then EPSS" separately to show what happens when EPSS breaks the ties instead.
+
+### Import Master Dataset
+
+```{r prioritize-import}
+master <- read_csv(
+  file.path(processed_dir, "master_vulnerabilities.csv"),
+  guess_max = Inf,
+  show_col_types = FALSE
+)
+
+eligible <- master %>%
+  filter(eligible_for_comparison) %>%
+  select(cve_id, severity, cvss_score, epss_score,
+         epss_percentile, in_kev, kev_known_ransomware) %>%
+  mutate(kev_known_ransomware = coalesce(kev_known_ransomware, FALSE))
+
+n_eligible <- nrow(eligible)
+n_kev <- sum(eligible$in_kev)
+n_ransomware <- sum(eligible$kev_known_ransomware)
+
+tibble(
+  measure = c("Eligible vulnerabilities", "KEV vulnerabilities",
+              "KEV vulnerabilities with known ransomware use"),
+  count = c(n_eligible, n_kev, n_ransomware)
+) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "Comparison Population")
+```
+
+### CVSS Ties
+
+```{r cvss-ties}
+eligible %>%
+  count(cvss_score, name = "vulnerabilities", sort = TRUE) %>%
+  slice_head(n = 5) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "Most Common CVSS Scores")
+```
+
+### Rank Vulnerabilities
+
+```{r rank-vulnerabilities}
+ranked <- eligible %>%
+  mutate(
+    cvss_pct = percent_rank(cvss_score),
+    epss_pct = percent_rank(epss_score),
+    combined_score = (cvss_pct + epss_pct) / 2
+  ) %>%
+  arrange(desc(cvss_score), cve_id) %>%
+  mutate(rank_cvss = row_number()) %>%
+  arrange(desc(epss_score), cve_id) %>%
+  mutate(rank_epss = row_number()) %>%
+  arrange(desc(cvss_score), desc(epss_score), cve_id) %>%
+  mutate(rank_cvss_then_epss = row_number()) %>%
+  arrange(desc(combined_score), cve_id) %>%
+  mutate(rank_combined = row_number()) %>%
+  arrange(cve_id)
+
+# Every rank should run from 1 to n with no gaps or repeats
+stopifnot(
+  all(sort(ranked$rank_cvss) == seq_len(n_eligible)),
+  all(sort(ranked$rank_epss) == seq_len(n_eligible)),
+  all(sort(ranked$rank_cvss_then_epss) == seq_len(n_eligible)),
+  all(sort(ranked$rank_combined) == seq_len(n_eligible))
+)
+```
+
+### Apply Capacity Limits
+
+```{r capacity-results}
+capacities <- c(0.10, 0.20, 0.30)
+
+methods <- tibble(
+  method = c("CVSS only", "EPSS only", "CVSS, then EPSS",
+             "Combined (equal weight)"),
+  rank_col = c("rank_cvss", "rank_epss", "rank_cvss_then_epss",
+               "rank_combined")
+)
+
+ranked_long <- ranked %>%
+  pivot_longer(
+    cols = starts_with("rank_"),
+    names_to = "rank_col",
+    values_to = "rank"
+  ) %>%
+  left_join(methods, by = "rank_col")
+
+prioritization_results <- expand_grid(methods, capacity = capacities) %>%
+  mutate(n_selected = ceiling(capacity * n_eligible)) %>%
+  left_join(ranked_long, by = c("method", "rank_col"),
+            relationship = "many-to-many") %>%
+  filter(rank <= n_selected) %>%
+  group_by(method, capacity, n_selected) %>%
+  summarise(
+    kev_caught = sum(in_kev),
+    ransomware_caught = sum(kev_known_ransomware),
+    avg_cvss = mean(cvss_score),
+    avg_epss = mean(epss_score),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    capacity_label = scales::label_percent()(capacity),
+    kev_total = n_kev,
+    kev_caught_pct = kev_caught / n_kev,
+    kev_missed = n_kev - kev_caught,
+    ransomware_total = n_ransomware,
+    ransomware_caught_pct = ransomware_caught / n_ransomware,
+    method = factor(method, levels = methods$method)
+  ) %>%
+  arrange(capacity, method) %>%
+  select(method, capacity, capacity_label, n_selected,
+         kev_caught, kev_total, kev_caught_pct, kev_missed,
+         ransomware_caught, ransomware_total, ransomware_caught_pct,
+         avg_cvss, avg_epss)
+
+prioritization_results %>%
+  mutate(
+    kev_caught_pct = scales::label_percent(accuracy = 0.1)(kev_caught_pct),
+    ransomware_caught_pct =
+      scales::label_percent(accuracy = 0.1)(ransomware_caught_pct),
+    avg_cvss = round(avg_cvss, 2),
+    avg_epss = scales::label_percent(accuracy = 0.01)(avg_epss)
+  ) %>%
+  select(-capacity, -kev_total, -ransomware_total) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "KEV Vulnerabilities Caught by Each Method and Capacity")
+```
+
+```{r capacity-chart}
+prioritization_results %>%
+  ggplot(aes(x = capacity_label, y = kev_caught_pct, fill = method)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+  geom_text(
+    aes(label = kev_caught),
+    position = position_dodge(width = 0.8),
+    vjust = -0.4,
+    size = 3
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    limits = c(0, 1.05)
+  ) +
+  scale_fill_manual(
+    values = c("#376795", "#E76254", "#72BCD5", "#F7AA58")
+  ) +
+  labs(
+    title = "Share of Known Exploited Vulnerabilities Caught",
+    subtitle = "Labels show the number of KEV vulnerabilities caught",
+    x = "Remediation capacity (share of vulnerabilities fixed)",
+    y = "KEV vulnerabilities caught",
+    fill = "Method"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+### Overlap Between CVSS and EPSS Selections
+
+This shows how different the two "fix first" lists are. A low overlap means the two methods send the team to different vulnerabilities.
+
+```{r selection-overlap}
+selection_overlap <- tibble(capacity = capacities) %>%
+  mutate(
+    n_selected = ceiling(capacity * n_eligible),
+    in_both = map_int(n_selected, ~ sum(
+      ranked$rank_cvss <= .x & ranked$rank_epss <= .x
+    )),
+    overlap_pct = in_both / n_selected,
+    capacity_label = scales::label_percent()(capacity)
+  )
+
+selection_overlap %>%
+  mutate(overlap_pct = scales::label_percent(accuracy = 0.1)(overlap_pct)) %>%
+  select(capacity_label, n_selected, in_both, overlap_pct) %>%
+  kable(format.args = list(big.mark = ","),
+        caption = "Vulnerabilities Selected by Both CVSS Only and EPSS Only")
+```
+
+### KEV Vulnerabilities Missed by Severity Alone
+
+These are vulnerabilities that attackers are confirmed to be exploiting but that a CVSS-only process would leave unfixed at 10% capacity, while an EPSS-only process would fix them.
+
+```{r kev-missed}
+cap_n <- ceiling(capacities * n_eligible)
+
+kev_detail <- ranked %>%
+  filter(in_kev) %>%
+  left_join(
+    master %>% select(cve_id, kev_vendor, kev_product,
+                      kev_vulnerability_name),
+    by = "cve_id"
+  ) %>%
+  mutate(
+    cvss_caught_10 = rank_cvss <= cap_n[1],
+    cvss_caught_20 = rank_cvss <= cap_n[2],
+    cvss_caught_30 = rank_cvss <= cap_n[3],
+    epss_caught_10 = rank_epss <= cap_n[1],
+    epss_caught_20 = rank_epss <= cap_n[2],
+    epss_caught_30 = rank_epss <= cap_n[3]
+  ) %>%
+  select(cve_id, kev_vendor, kev_product, kev_vulnerability_name,
+         severity, cvss_score, epss_score, kev_known_ransomware,
+         rank_cvss, rank_epss, rank_cvss_then_epss, rank_combined,
+         starts_with("cvss_caught"), starts_with("epss_caught")) %>%
+  arrange(rank_epss)
+
+missed_by_cvss_10 <- kev_detail %>%
+  filter(!cvss_caught_10, epss_caught_10)
+
+tibble(
+  group = c("KEV missed by CVSS only at 10%, caught by EPSS only",
+            "...of which are rated High or Critical by CVSS",
+            "...of which have known ransomware use"),
+  count = c(nrow(missed_by_cvss_10),
+            sum(missed_by_cvss_10$severity %in% c("High", "Critical")),
+            sum(missed_by_cvss_10$kev_known_ransomware))
+) %>%
+  kable(caption = "Exploited Vulnerabilities Missed by Severity Alone")
+
+missed_by_cvss_10 %>%
+  select(cve_id, kev_vendor, kev_product, severity, cvss_score,
+         epss_score, kev_known_ransomware) %>%
+  slice_head(n = 15) %>%
+  mutate(epss_score = scales::label_percent(accuracy = 0.1)(epss_score)) %>%
+  kable(caption = "First 15 (Highest EPSS) KEV Vulnerabilities Missed by CVSS Only at 10%")
+```
+
+Many of these missed vulnerabilities are still rated High or Critical. They are missed not because CVSS calls them unimportant, but because thousands of other vulnerabilities have equal or higher CVSS scores and the team runs out of capacity before reaching them.
+
+### Export Prioritization Results
+
+Three files are saved for the Tableau dashboard:
+
+- `prioritization_results.csv`: one row per method and capacity (12 rows). This is the main summary table.
+- `prioritization_ranks.csv`: one row per eligible vulnerability with its rank under every method. In Tableau, a capacity parameter can be compared to these ranks (for example, `[rank_epss] <= [Capacity] * 47253`).
+- `kev_prioritization_detail.csv`: one row per KEV vulnerability showing whether each method catches it at 10%, 20%, and 30%.
+
+```{r export-prioritization}
+write_csv(
+  prioritization_results,
+  file.path(processed_dir, "prioritization_results.csv")
+)
+
+write_csv(
+  ranked %>%
+    select(cve_id, severity, cvss_score, epss_score, combined_score,
+           in_kev, kev_known_ransomware, rank_cvss, rank_epss,
+           rank_cvss_then_epss, rank_combined),
+  file.path(processed_dir, "prioritization_ranks.csv")
+)
+
+write_csv(
+  kev_detail,
+  file.path(processed_dir, "kev_prioritization_detail.csv")
+)
+```
+
+## Findings
+
+```{r findings-numbers, include=FALSE}
+pick <- function(m, cap) {
+  prioritization_results %>%
+    filter(method == m, capacity == cap) %>%
+    pull(kev_caught)
+}
+```
+
+At 10% capacity, a CVSS-only process catches `r pick("CVSS only", 0.10)` of the `r n_kev` KEV vulnerabilities, while an EPSS-only process catches `r pick("EPSS only", 0.10)`. Using EPSS only to break ties among equal CVSS scores barely helps, moving the CVSS result to `r pick("CVSS, then EPSS", 0.10)`, and the equal-weight combined method catches `r pick("Combined (equal weight)", 0.10)`. At 30% capacity the counts are `r pick("CVSS only", 0.30)` (CVSS only), `r pick("EPSS only", 0.30)` (EPSS only), `r pick("CVSS, then EPSS", 0.30)` (CVSS, then EPSS), and `r pick("Combined (equal weight)", 0.30)` (combined).
+
+These results suggest that, when resources are limited, adding exploitation intelligence to severity scores sends remediation work to far more of the vulnerabilities attackers are actually using. Two cautions apply. First, EPSS is partly trained on observed exploitation activity, so its agreement with KEV is not fully independent. Second, the capacity scenarios assume every vulnerability takes the same effort to fix and ignore whether an organization actually uses the affected product.
