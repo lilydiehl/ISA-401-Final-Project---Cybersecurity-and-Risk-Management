@@ -1,0 +1,4 @@
+source,rows_before,rows_after,matched_nvd,unmatched_source,row_change,unmatched_nvd
+EPSS,48150,48150,48150,367953,0,0
+CISA KEV,48150,48150,200,1610,0,47950
+MSRC,48150,48150,4070,57,0,44080

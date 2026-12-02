@@ -8,18 +8,557 @@ output:
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+
+library(tidyverse)
+
+project_root <- rprojroot::find_root(
+  rprojroot::is_git_root
+)
+
+processed_dir <- file.path(
+  project_root, "data", "processed"
+)
+```
+
+## Import Cleaned Datasets
+
+The cleaned datasets from NVD, EPSS, CISA KEV, and MSRC are imported for integration. NVD serves as the foundation because it contains the study population of vulnerabilities published during 2025.
+
+```{r import-datasets}
+nvd <- read_csv(
+  file.path(processed_dir, "nvd_clean.csv"),
+  col_types = cols(
+    cvss_version = col_character()
+  ),
+  show_col_types = FALSE
+)
+
+epss <- read_csv(
+  file.path(processed_dir, "epss_clean.csv"),
+  show_col_types = FALSE
+)
+
+kev <- read_csv(
+  file.path(processed_dir, "cisa_kev_clean.csv"),
+  show_col_types = FALSE
+)
+
+msrc <- read_csv(
+  file.path(processed_dir, "msrc_clean.csv"),
+  show_col_types = FALSE
+)
+
+msrc_llm <- read_csv(
+  file.path(processed_dir, "msrc_llm_final.csv"),
+  show_col_types = FALSE
+)
 ```
 
 ## Keys
 
-Which columns link the sources, and how you made them match.
+The Common Vulnerabilities and Exposures (CVE) identifier serves as the common key across the data sources. Before merging, each dataset is examined to identify its structure, variable names, and potential inconsistencies in CVE identifiers.
+
+### Dataset Dimensions
+
+```{r dataset-dimensions}
+dataset_dimensions <- tibble(
+  dataset = c(
+    "NVD", "EPSS", "CISA KEV",
+    "MSRC", "MSRC LLM"
+  ),
+
+  rows = c(
+    nrow(nvd),
+    nrow(epss),
+    nrow(kev),
+    nrow(msrc),
+    nrow(msrc_llm)
+  ),
+
+  columns = c(
+    ncol(nvd),
+    ncol(epss),
+    ncol(kev),
+    ncol(msrc),
+    ncol(msrc_llm)
+  )
+)
+
+print(dataset_dimensions)
+```
+
+### Dataset Structures
+
+```{r dataset-structures}
+glimpse(nvd)
+glimpse(epss)
+glimpse(kev)
+glimpse(msrc)
+glimpse(msrc_llm)
+```
+
+### Source Data Validation
+
+```{r source-validation}
+validation_files <- c(
+  "nvd_validation.csv",
+  "epss_validation.csv",
+  "cisa_kev_validation.csv",
+  "msrc_validation.csv",
+  "msrc_llm_validation.csv"
+)
+
+for (file in validation_files) {
+
+  cat("\n", file, "\n")
+
+  validation <- read_csv(
+    file.path(processed_dir, file),
+    show_col_types = FALSE
+  )
+
+  print(validation, n = Inf, width = Inf)
+}
+```
+
+### Standardize Join Keys
+
+CVE identifiers are standardized across all datasets by removing leading and trailing whitespace and converting all characters to uppercase. This ensures consistent identifiers when joining the datasets.
+
+```{r standardize-keys}
+standardize_cve <- function(x) {
+  str_to_upper(str_trim(x))
+}
+
+nvd <- nvd %>%
+  mutate(cve_id = standardize_cve(cve_id))
+
+epss <- epss %>%
+  mutate(cve_id = standardize_cve(cve_id))
+
+kev <- kev %>%
+  mutate(cve_id = standardize_cve(cve_id))
+
+msrc <- msrc %>%
+  mutate(cve_id = standardize_cve(cve_id))
+
+msrc_llm <- msrc_llm %>%
+  mutate(cve_id = standardize_cve(cve_id))
+```
+
+### Validate Join Keys
+
+```{r validate-keys}
+datasets <- list(
+  NVD = nvd,
+  EPSS = epss,
+  KEV = kev,
+  MSRC = msrc,
+  MSRC_LLM = msrc_llm
+)
+
+key_validation <- imap_dfr(
+  datasets,
+  function(df, dataset_name) {
+
+    tibble(
+      dataset = dataset_name,
+      total_rows = nrow(df),
+      unique_cves = n_distinct(df$cve_id),
+      duplicate_ids = sum(duplicated(df$cve_id)),
+      missing_ids = sum(is.na(df$cve_id)),
+      invalid_ids = sum(
+        !str_detect(
+          df$cve_id,
+          "^CVE-[0-9]{4}-[0-9]{4,}$"
+        ),
+        na.rm = TRUE
+      )
+    )
+  }
+)
+
+print(key_validation, width = Inf)
+```
+All source datasets contain unique, valid CVE identifiers after standardization. This supports one-to-one matching and reduces the risk of duplicate observations during integration.
+
+### EPSS Snapshot Date
+
+```{r epss-snapshot}
+epss %>%
+  count(epss_date)
+```
+
+### MSRC Extraction Coverage
+
+```{r msrc-coverage}
+msrc %>%
+  count(msrc_extraction_status)
+
+msrc_llm %>%
+  count(msrc_extraction_status)
+
+tibble(
+  llm_records = nrow(msrc_llm),
+
+  llm_records_in_msrc = sum(
+    msrc_llm$cve_id %in% msrc$cve_id
+  ),
+
+  llm_records_not_in_msrc = sum(
+    !msrc_llm$cve_id %in% msrc$cve_id
+  ),
+
+  extracted_msrc_records = sum(
+    msrc$msrc_extraction_status == "Extracted",
+    na.rm = TRUE
+  )
+)
+
+# Compare the extracted fields in both files
+msrc_llm %>%
+  select(
+    cve_id,
+    msrc_impact_type,
+    msrc_mitigation_available,
+    msrc_workaround_available,
+    msrc_customer_action_required,
+    msrc_restart_required,
+    msrc_remediation_summary
+  ) %>%
+  anti_join(
+    msrc,
+    by = c(
+      "cve_id",
+      "msrc_impact_type",
+      "msrc_mitigation_available",
+      "msrc_workaround_available",
+      "msrc_customer_action_required",
+      "msrc_restart_required",
+      "msrc_remediation_summary"
+    )
+  ) %>%
+  summarise(differing_records = n())
+```
+
+### Dataset Overlap
+
+Before merging, overlap is measured using the NVD study population. This determines how much supplementary information is available for vulnerabilities published during 2025.
+
+```{r dataset-overlap}
+dataset_overlap <- tibble(
+
+  source = c(
+    "EPSS",
+    "CISA KEV",
+    "MSRC",
+    "MSRC LLM"
+  ),
+
+  source_records = c(
+    nrow(epss),
+    nrow(kev),
+    nrow(msrc),
+    nrow(msrc_llm)
+  ),
+
+  matched_nvd = c(
+    sum(nvd$cve_id %in% epss$cve_id),
+    sum(nvd$cve_id %in% kev$cve_id),
+    sum(nvd$cve_id %in% msrc$cve_id),
+    sum(nvd$cve_id %in% msrc_llm$cve_id)
+  )
+) %>%
+  mutate(
+    unmatched_nvd = nrow(nvd) - matched_nvd,
+
+    percent_nvd_covered = round(
+      matched_nvd / nrow(nvd) * 100, 2
+    )
+  )
+
+print(dataset_overlap, width = Inf)
+```
+
+EPSS provides complete coverage of the 48,150 vulnerabilities in the NVD study population. A total of 200 vulnerabilities appear in the CISA KEV catalog, while 4,070 have corresponding MSRC advisory records. All 50 LLM-extracted vulnerabilities are included in the study population. These results support using NVD as the foundation for integration while retaining supplementary exploitation and remediation information through left joins.
+
+### Final Pre-Merge Checks
+
+```{r pre-merge-checks}
+# Confirm all join keys are valid and unique
+stopifnot(
+  all(key_validation$duplicate_ids == 0),
+  all(key_validation$missing_ids == 0),
+  all(key_validation$invalid_ids == 0)
+)
+
+# Confirm EPSS snapshot consistency
+stopifnot(
+  !any(is.na(epss$epss_date)),
+  n_distinct(epss$epss_date) == 1
+)
+
+# Confirm LLM records are included in MSRC
+stopifnot(
+  all(msrc_llm$cve_id %in% msrc$cve_id)
+)
+
+msrc %>%
+  count(msrc_extraction_status)
+```
+
 
 ## Join
 
+Left joins are used to integrate the datasets while preserving the full NVD study population. Each supplementary source is matched using the standardized CVE identifier. This approach retains vulnerabilities regardless of whether they appear in the KEV catalog or MSRC advisories, preventing selection bias caused by excluding unmatched records.
+
+### Join NVD and EPSS
+
+```{r join-epss}
+nvd_epss <- nvd %>%
+  left_join(
+    epss,
+    by = "cve_id",
+    relationship = "one-to-one"
+  )
+
+dim(nvd_epss)
+
+sum(is.na(nvd_epss$epss_score))
+```
+
+### Join CISA KEV
+
+```{r join-kev}
+kev_merge <- kev %>%
+  rename(
+    kev_vendor = vendor,
+    kev_product = product,
+    kev_cwe = cwe,
+    kev_ransomware = ransomware,
+    kev_action = action,
+    kev_date_added = date_added,
+    kev_due_date = due_date,
+    kev_source = source,
+    kev_vulnerability_name = vulnerability_name,
+    kev_description = description,
+    kev_remediation_days = remediation_days,
+    kev_known_ransomware = known_ransomware,
+    kev_primary_cwe = primary_cwe,
+    kev_cve_year = cve_year,
+    kev_year_added = year_added
+  )
+
+nvd_epss_kev <- nvd_epss %>%
+  left_join(
+    kev_merge,
+    by = "cve_id",
+    relationship = "one-to-one"
+  ) %>%
+  mutate(
+    in_kev = replace_na(in_kev, FALSE)
+  )
+
+dim(nvd_epss_kev)
+
+nvd_epss_kev %>%
+  count(in_kev)
+```
+
+Vulnerabilities that match the CISA KEV catalog are classified as known exploited vulnerabilities within the catalog. Unmatched vulnerabilities receive a FALSE catalog membership indicator, while other KEV-specific information remains missing. Absence from the catalog does not establish that a vulnerability has never been exploited.
+
+### Verify MSRC Extracted Records
+
+```{r verify-msrc-extraction}
+msrc_comparison <- msrc_llm %>%
+  anti_join(
+    msrc,
+    by = names(msrc_llm)
+  )
+
+nrow(msrc_comparison)
+```
+
+### Join MSRC
+
+```{r join-msrc}
+msrc_merge <- msrc %>%
+  mutate(in_msrc = TRUE)
+
+master_data <- nvd_epss_kev %>%
+  left_join(
+    msrc_merge,
+    by = "cve_id",
+    relationship = "one-to-one"
+  ) %>%
+  mutate(
+    in_msrc = replace_na(in_msrc, FALSE)
+  )
+
+dim(master_data)
+
+master_data %>%
+  count(in_msrc)
+
+master_data %>%
+  count(msrc_extraction_status)
+```
+
+All 50 LLM-extracted records were successfully matched to the full MSRC dataset. The extracted information was retained for supplementary remediation analysis but will not determine the primary prioritization rankings due to its limited coverage.
+
 ## Check the join
 
-Rows before and after each join, and the rows that did not match.
+### Join Summary
+
+The number of records before and after each join is compared to ensure that no vulnerabilities were lost or duplicated during integration.
+
+```{r join-summary}
+join_summary <- tibble(
+  source = c("EPSS", "CISA KEV", "MSRC"),
+
+  rows_before = c(
+    nrow(nvd),
+    nrow(nvd_epss),
+    nrow(nvd_epss_kev)
+  ),
+
+  rows_after = c(
+    nrow(nvd_epss),
+    nrow(nvd_epss_kev),
+    nrow(master_data)
+  ),
+
+  matched_nvd = c(
+    sum(nvd$cve_id %in% epss$cve_id),
+    sum(nvd$cve_id %in% kev$cve_id),
+    sum(nvd$cve_id %in% msrc$cve_id)
+  ),
+
+  unmatched_source = c(
+    nrow(anti_join(epss, nvd, by = "cve_id")),
+    nrow(anti_join(kev, nvd, by = "cve_id")),
+    nrow(anti_join(msrc, nvd, by = "cve_id"))
+  )
+) %>%
+  mutate(
+    row_change = rows_after - rows_before,
+    unmatched_nvd = rows_before - matched_nvd
+  )
+
+knitr::kable(join_summary)
+```
+
+All three left joins preserved the original 48,150 NVD vulnerabilities. EPSS provided complete coverage, while CISA KEV and MSRC matched 200 and 4,070 vulnerabilities, respectively. Unmatched supplementary records were excluded because they fall outside the defined study population.
+
+### Join Integrity
+
+```{r join-integrity}
+stopifnot(
+  all(join_summary$row_change == 0),
+
+  nrow(master_data) == nrow(nvd),
+
+  n_distinct(master_data$cve_id) == nrow(nvd),
+
+  setequal(master_data$cve_id, nvd$cve_id),
+
+  !any(is.na(master_data$epss_score)),
+
+  all(master_data$in_kev ==
+        (master_data$cve_id %in% kev$cve_id)),
+
+  all(master_data$in_msrc ==
+        (master_data$cve_id %in% msrc$cve_id)),
+
+  nrow(msrc_comparison) == 0
+)
+
+print("All join integrity checks passed.")
+```
+
+### Missing Value Assessment
+
+```{r merged-missing-values}
+missing_summary <- master_data %>%
+  summarise(
+    across(everything(), ~ sum(is.na(.x)))
+  ) %>%
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "missing_count"
+  ) %>%
+  mutate(
+    percent_missing = round(
+      missing_count / nrow(master_data) * 100, 2
+    )
+  ) %>%
+  arrange(desc(percent_missing))
+
+knitr::kable(missing_summary)
+```
+
+Missing values in the merged dataset primarily reflect differences in source coverage. Missing CVSS scores and unavailable supplementary information are retained rather than replaced with zero. KEV and MSRC membership indicators are set to FALSE for unmatched vulnerabilities, while source-specific attributes remain missing.
+
+### Create Analytical Variables
+
+```{r analytical-variables}
+master_data <- master_data %>%
+  mutate(
+    eligible_for_comparison =
+      !is.na(cvss_score) & !is.na(epss_score),
+
+    msrc_extracted =
+      replace_na(
+        msrc_extraction_status == "Extracted",
+        FALSE
+      )
+  )
+
+master_data %>%
+  summarise(
+    total_vulnerabilities = n(),
+    eligible_vulnerabilities = sum(eligible_for_comparison),
+    ineligible_vulnerabilities = sum(!eligible_for_comparison),
+    kev_vulnerabilities = sum(in_kev),
+    msrc_vulnerabilities = sum(in_msrc),
+    llm_extracted_vulnerabilities = sum(msrc_extracted)
+  ) %>%
+  print(width = Inf)
+```
+
+An eligibility indicator was created to identify vulnerabilities with both severity and predicted exploitation scores. This allows prioritization strategies to be compared using a consistent population. A separate indicator identifies vulnerabilities with completed LLM extraction for supplementary remediation analysis.
 
 ## Save the final dataset
 
-Write to `../data/processed/`.
+The integrated dataset and supporting integration summaries are exported as CSV files for validation, statistical analysis, and dashboard development.
+
+```{r export-master-data}
+write_csv(
+  master_data,
+  file.path(processed_dir, "master_vulnerabilities.csv")
+)
+
+write_csv(
+  join_summary,
+  file.path(processed_dir, "join_summary.csv")
+)
+
+write_csv(
+  dataset_overlap,
+  file.path(processed_dir, "dataset_overlap.csv")
+)
+
+write_csv(
+  missing_summary,
+  file.path(processed_dir, "merged_missing_summary.csv")
+)
+
+# Verify final dataset dimensions
+dim(master_data)
+
+# Verify successful export
+file.exists(
+  file.path(processed_dir, "master_vulnerabilities.csv")
+)
+```
