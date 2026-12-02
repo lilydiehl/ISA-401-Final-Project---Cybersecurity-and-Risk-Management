@@ -1,0 +1,12 @@
+check,observations,status
+Duplicate CVE IDs,0,Pass
+Invalid CVE ID format,0,Pass
+Missing publication dates,0,Pass
+Publication dates outside 2025,0,Pass
+Missing modification dates,0,Pass
+Modification dates before publication,0,Pass
+CVSS scores outside 0-10,0,Pass
+Invalid CVSS versions,0,Pass
+Scored records missing severity,0,Pass
+Rejected vulnerabilities remaining,0,Pass
+Missing CVSS scores,897,Documented

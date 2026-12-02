@@ -4,6 +4,14 @@ author: "Lily Diehl"
 date: "2026-11-30"
 output: html_document
 ---
+## Data Source Information
+
+- **Source:** National Vulnerability Database (NVD)
+- **Acquisition method:** REST API
+- **Source URL:** https://nvd.nist.gov/developers/vulnerabilities
+- **Acquisition date:** November 30, 2026
+- **Study period:** January 1 – December 31, 2025
+- **Unit of analysis:** Individual cybersecurity vulnerability (CVE)
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
@@ -11,7 +19,9 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## 1. Setup
 
-```{r setup, message=FALSE, warning=FALSE}
+The National Vulnerability Database (NVD) serves as the primary data source for this project, providing vulnerability identifiers, publication dates, and CVSS severity scores. API credentials are stored securely using environment variables to prevent public exposure through GitHub.
+
+```{r nvd-setup, message=FALSE, warning=FALSE}
 library(httr)
 library(jsonlite)
 library(tidyverse)
@@ -23,7 +33,7 @@ base_url <- "https://services.nvd.nist.gov/rest/json/cves/2.0"
 
 ## 2. Test NVD API Connection
 
-```{r test-api}
+```{r test-api, eval=FALSE}
 response <- GET(
   base_url,
   add_headers(apiKey = api_key),
@@ -39,7 +49,7 @@ status_code(response)
 
 ## 3. Inspect Sample Data
 
-```{r inspect-data}
+```{r inspect-data, eval=FALSE}
 stop_for_status(response)
 
 test_data <- fromJSON(
@@ -55,6 +65,8 @@ length(test_data$vulnerabilities)
 ```
 
 ## 4. NVD Data Acquisition
+
+Data was acquired through the NVD REST API using pagination and quarterly date intervals to accommodate API limitations. Each request retrieves up to 2,000 records, with delays and retry attempts incorporated to reduce the likelihood of request failures.
 
 ```{r acquisition-function}
 get_nvd_data <- function(start_date, end_date) {
@@ -107,46 +119,11 @@ get_nvd_data <- function(start_date, end_date) {
 }
 ```
 
-## 5. Download 2025 Vulnerabilities
+## 5. Acquire or Load NVD Data
+
+The study focuses on vulnerabilities published between January 1 and December 31, 2025. A complete calendar year was selected to provide a consistent study period. Raw data is saved locally as an RDS file to preserve its original structure and avoid unnecessary API requests.
 
 ```{r download-data}
-q1 <- get_nvd_data(
-  "2025-01-01T00:00:00.000",
-  "2025-03-31T23:59:59.999"
-)
-
-q2 <- get_nvd_data(
-  "2025-04-01T00:00:00.000",
-  "2025-06-30T23:59:59.999"
-)
-
-q3 <- get_nvd_data(
-  "2025-07-01T00:00:00.000",
-  "2025-09-30T23:59:59.999"
-)
-
-q4 <- get_nvd_data(
-  "2025-10-01T00:00:00.000",
-  "2025-12-31T23:59:59.999"
-)
-```
-
-## 6. Combine Quarterly Data
-
-```{r combine-data}
-nvd_raw <- c(q1, q2, q3, q4)
-
-length(q1)
-length(q2)
-length(q3)
-length(q4)
-
-length(nvd_raw)
-```
-
-## 7. Save Raw Data
-
-```{r save-raw}
 project_root <- rprojroot::find_root(
   rprojroot::is_git_root
 )
@@ -159,13 +136,47 @@ dir.create(
   showWarnings = FALSE
 )
 
-saveRDS(
-  nvd_raw,
-  file.path(raw_dir, "nvd_raw_2025.rds")
-)
+raw_path <- file.path(raw_dir, "nvd_raw_2025.rds")
+
+if (file.exists(raw_path)) {
+
+  nvd_raw <- readRDS(raw_path)
+
+  message("Loaded previously downloaded NVD data.")
+
+} else {
+
+  q1 <- get_nvd_data(
+    "2025-01-01T00:00:00.000",
+    "2025-03-31T23:59:59.999"
+  )
+
+  q2 <- get_nvd_data(
+    "2025-04-01T00:00:00.000",
+    "2025-06-30T23:59:59.999"
+  )
+
+  q3 <- get_nvd_data(
+    "2025-07-01T00:00:00.000",
+    "2025-09-30T23:59:59.999"
+  )
+
+  q4 <- get_nvd_data(
+    "2025-10-01T00:00:00.000",
+    "2025-12-31T23:59:59.999"
+  )
+
+  nvd_raw <- c(q1, q2, q3, q4)
+
+  saveRDS(nvd_raw, raw_path)
+}
+
+length(nvd_raw)
 ```
 
-## 8. Inspect Raw Vulnerability Data
+A total of 49,972 vulnerability records were successfully acquired from the NVD API.
+
+## 6. Inspect Raw Vulnerability Data
 
 ```{r inspect-vulnerability}
 first_cve <- nvd_raw[[1]]$cve
@@ -179,7 +190,9 @@ first_cve$published
 first_cve$metrics
 ```
 
-## 9. Assess CVSS Data Availability
+Initial inspection revealed that the API returns nested JSON data and that some vulnerabilities do not contain CVSS metrics. The data must therefore be transformed into a structured table and evaluated for missing values.
+
+## 7. Assess CVSS Data Availability
 
 ```{r cvss-availability}
 has_score <- function(record, version) {
@@ -216,7 +229,7 @@ cvss_availability <- cvss_availability %>%
 head(cvss_availability)
 ```
 
-## 11. Vulnerability Status
+## 8. Vulnerability Status
 
 ```{r vulnerability-status}
 cvss_availability %>%
@@ -229,7 +242,9 @@ cvss_availability %>%
   arrange(desc(total))
 ```
 
-## 12. Inspect a Scored Vulnerability
+All 1,822 rejected vulnerabilities lacked CVSS scores and were identified for removal. An additional 897 vulnerabilities classified as Deferred were missing scores but were retained because they may still provide valuable exploitation-related information.
+
+## 9. Inspect a Scored Vulnerability
 
 ```{r inspect-scored-cve}
 scored_index <- which(cvss_availability$has_v31)[1]
@@ -240,4 +255,430 @@ scored_cve$id
 
 scored_cve$metrics$cvssMetricV31
 ```
+## 10. CVSS Version Coverage
 
+```{r cvss-version-coverage}
+cvss_availability %>%
+  filter(vuln_status != "Rejected") %>%
+  summarise(
+    total_records = n(),
+    duplicate_ids = sum(duplicated(cve_id)),
+    cvss_v40 = sum(has_v40),
+    cvss_v31 = sum(has_v31),
+    cvss_v30 = sum(has_v30),
+    cvss_v2 = sum(has_v2),
+    missing_cvss = sum(!has_cvss)
+  ) %>%
+  print(width = Inf)
+
+cvss_availability %>%
+  filter(vuln_status != "Rejected") %>%
+  summarise(
+    across(
+      c(has_v40, has_v31, has_v30, has_v2, has_cvss),
+      ~ round(mean(.x) * 100, 2)
+    )
+  ) %>%
+  print(width = Inf)
+```
+
+CVSS 3.1 had the greatest coverage, appearing in approximately 92.5% of non-rejected vulnerability records. Across all CVSS versions, 98.14% of non-rejected vulnerabilities had an available severity score. This supports prioritizing CVSS 3.1 while retaining alternative versions to maximize coverage.
+
+## 11. Standardize CVSS Scores
+
+To select one severity score per vulnerability, CVSS versions were prioritized in the following order: 3.1, 3.0, 4.0, and 2.0. Within each version, NVD assessments were preferred, followed by primary and secondary assessments from other sources. When equally prioritized assessments were available, the first returned assessment was selected. Missing scores were recorded as NA rather than zero.
+
+```{r cvss-extraction-function}
+get_cvss <- function(metrics) {
+
+  versions <- c(
+    "cvssMetricV31",
+    "cvssMetricV30",
+    "cvssMetricV40",
+    "cvssMetricV2"
+  )
+
+  for (version in versions) {
+
+    scores <- metrics[[version]]
+
+    scores <- Filter(
+      function(x) !is.null(x$cvssData$baseScore),
+      scores
+    )
+
+    if (length(scores) > 0) {
+
+      nvd_scores <- Filter(
+        function(x) identical(x$source, "nvd@nist.gov"),
+        scores
+      )
+
+      primary_scores <- Filter(
+        function(x) identical(x$type, "Primary"),
+        scores
+      )
+
+      if (length(nvd_scores) > 0) {
+        selected <- nvd_scores[[1]]
+      } else if (length(primary_scores) > 0) {
+        selected <- primary_scores[[1]]
+      } else {
+        selected <- scores[[1]]
+      }
+
+      return(list(
+  cvss_score = selected$cvssData$baseScore,
+  cvss_version = selected$cvssData$version,
+  cvss_source = selected$source,
+  cvss_type = selected$type
+))
+    }
+  }
+
+  list(
+  cvss_score = NA_real_,
+  cvss_version = NA_character_,
+  cvss_source = NA_character_,
+  cvss_type = NA_character_
+)
+}
+
+get_cvss(scored_cve$metrics)
+```
+
+## 12. Extract Vulnerability Information
+
+The nested JSON records were transformed into a structured dataset containing one row per vulnerability record. Relevant fields include the CVE identifier, publication and modification dates, vulnerability status, CVSS score, scoring version, and assessment source.
+
+```{r extract-vulnerability}
+
+# Extract CVSS information into a list
+cvss_results <- map(
+  nvd_raw,
+  ~ get_cvss(.x$cve$metrics)
+)
+
+# Construct the final table
+nvd_data <- tibble(
+
+  cve_id = map_chr(nvd_raw, c("cve", "id")),
+
+  published_date = as.Date(substr(
+    map_chr(nvd_raw, c("cve", "published")), 1, 10
+  )),
+
+  last_modified = as.Date(substr(
+    map_chr(nvd_raw, c("cve", "lastModified")), 1, 10
+  )),
+
+  vuln_status = map_chr(
+    nvd_raw, c("cve", "vulnStatus"),
+    .default = "Unknown"
+  ),
+
+  cvss_score = map_dbl(cvss_results, "cvss_score"),
+
+  cvss_version = map_chr(cvss_results, "cvss_version"),
+
+  cvss_source = map_chr(cvss_results, "cvss_source"),
+
+  cvss_type = map_chr(cvss_results, "cvss_type")
+)
+
+glimpse(nvd_data)
+
+head(nvd_data)
+
+dim(nvd_data)
+```
+
+## 13. Clean Vulnerability Dataset
+
+Rejected vulnerabilities were removed, CVE identifiers were standardized, and severity categories were assigned using the selected CVSS version and score. Missing scores were retained to allow further analysis using EPSS and known exploitation data.
+
+```{r clean-nvd}
+nvd_clean <- nvd_data %>%
+
+  filter(vuln_status != "Rejected") %>%
+
+  mutate(
+    cve_id = str_to_upper(str_trim(cve_id)),
+
+    severity = case_when(
+      is.na(cvss_score) ~ NA_character_,
+
+      cvss_score < 0 | cvss_score > 10 ~ NA_character_,
+
+      cvss_version == "2.0" & cvss_score >= 7 ~ "High",
+      cvss_version == "2.0" & cvss_score >= 4 ~ "Medium",
+      cvss_version == "2.0" ~ "Low",
+
+      cvss_score >= 9 ~ "Critical",
+      cvss_score >= 7 ~ "High",
+      cvss_score >= 4 ~ "Medium",
+      cvss_score > 0 ~ "Low",
+      cvss_score == 0 ~ "None"
+    ),
+
+    has_cvss = !is.na(cvss_score)
+  )
+
+glimpse(nvd_clean)
+
+head(nvd_clean)
+```
+
+## 14. Preliminary Cleaning Summary
+
+```{r cleaning-summary}
+nvd_clean %>%
+  summarise(
+    total_records = n(),
+    unique_cves = n_distinct(cve_id),
+    duplicate_ids = sum(duplicated(cve_id)),
+    scored_records = sum(has_cvss),
+    missing_cvss = sum(!has_cvss),
+    percent_missing = round(mean(!has_cvss) * 100, 2),
+    average_cvss = mean(cvss_score, na.rm = TRUE),
+    median_cvss = median(cvss_score, na.rm = TRUE)
+  ) %>%
+  print(width = Inf)
+
+nvd_clean %>%
+  count(cvss_version, sort = TRUE) %>%
+  mutate(percent = round(n / sum(n) * 100, 2))
+
+nvd_clean %>%
+  count(severity, sort = TRUE) %>%
+  mutate(percent = round(n / sum(n) * 100, 2))
+```
+
+The cleaned dataset contains 48,150 unique vulnerabilities with no duplicate CVE identifiers. Approximately 98.14% have available CVSS scores, while 897 records remain unscored. Nearly half of all vulnerabilities are classified as High or Critical severity.
+
+## 15. NVD Data Validation
+
+```{r nvd-validation}
+nvd_validation <- tibble(
+
+  check = c(
+    "Duplicate CVE IDs",
+    "Invalid CVE ID format",
+    "Missing publication dates",
+    "Publication dates outside 2025",
+    "Missing modification dates",
+    "Modification dates before publication",
+    "CVSS scores outside 0-10",
+    "Invalid CVSS versions",
+    "Scored records missing severity",
+    "Rejected vulnerabilities remaining",
+    "Missing CVSS scores"
+  ),
+
+  observations = c(
+
+    sum(duplicated(nvd_clean$cve_id)),
+
+    sum(
+      is.na(nvd_clean$cve_id) |
+      !str_detect(nvd_clean$cve_id,
+                  "^CVE-[0-9]{4}-[0-9]{4,}$")
+    ),
+
+    sum(is.na(nvd_clean$published_date)),
+
+    sum(
+      nvd_clean$published_date < as.Date("2025-01-01") |
+      nvd_clean$published_date > as.Date("2025-12-31"),
+      na.rm = TRUE
+    ),
+
+    sum(is.na(nvd_clean$last_modified)),
+
+    sum(
+      nvd_clean$last_modified < nvd_clean$published_date,
+      na.rm = TRUE
+    ),
+
+    sum(
+      nvd_clean$cvss_score < 0 |
+      nvd_clean$cvss_score > 10,
+      na.rm = TRUE
+    ),
+
+    sum(
+      nvd_clean$has_cvss &
+      !nvd_clean$cvss_version %in% c("2.0", "3.0", "3.1", "4.0")
+    ),
+
+    sum(
+      nvd_clean$has_cvss &
+      is.na(nvd_clean$severity)
+    ),
+
+    sum(nvd_clean$vuln_status == "Rejected", na.rm = TRUE),
+
+    sum(is.na(nvd_clean$cvss_score))
+  )
+)
+
+nvd_validation <- nvd_validation %>%
+  mutate(
+    status = case_when(
+      check == "Missing CVSS scores" ~ "Documented",
+      observations == 0 ~ "Pass",
+      TRUE ~ "Review"
+    )
+  )
+
+print(nvd_validation, n = Inf)
+```
+
+The cleaned dataset passed all ten data quality checks, with no invalid identifiers, duplicate records, incorrect dates, or out-of-range severity scores identified. The 897 missing CVSS scores were documented rather than treated as validation failures because their retention was intentional.
+
+## 16. Descriptive Statistics
+
+```{r descriptive-statistics}
+nvd_summary <- nvd_clean %>%
+  summarise(
+    total_vulnerabilities = n(),
+    unique_cves = n_distinct(cve_id),
+    scored_vulnerabilities = sum(has_cvss),
+    missing_scores = sum(!has_cvss),
+    mean_cvss = round(mean(cvss_score, na.rm = TRUE), 2),
+    median_cvss = median(cvss_score, na.rm = TRUE),
+    sd_cvss = round(sd(cvss_score, na.rm = TRUE), 2),
+    min_cvss = min(cvss_score, na.rm = TRUE),
+    max_cvss = max(cvss_score, na.rm = TRUE)
+  )
+
+print(nvd_summary, width = Inf)
+
+nvd_clean %>%
+  count(cvss_version, sort = TRUE) %>%
+  mutate(percent = round(n / sum(n) * 100, 2))
+```
+
+The mean and median CVSS scores were both approximately 6.90, with a standard deviation of 1.73. CVSS 3.1 accounted for 92.46% of the cleaned dataset, and no CVSS 2.0 scores were ultimately selected.
+
+## 17. Exploratory Visualizations
+
+```{r cvss-histogram}
+nvd_clean %>%
+  filter(!is.na(cvss_score)) %>%
+  ggplot(aes(x = cvss_score)) +
+  geom_histogram(
+    binwidth = 0.5,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  scale_x_continuous(breaks = 0:10) +
+  labs(
+    title = "Distribution of CVSS Severity Scores",
+    subtitle = "Non-rejected vulnerabilities published in 2025",
+    x = "CVSS Score",
+    y = "Number of Vulnerabilities",
+    caption = "Source: National Vulnerability Database"
+  ) +
+  theme_minimal()
+```
+
+The distribution shows that vulnerability severity scores are concentrated toward the middle and upper portions of the scoring scale. This suggests that organizations may struggle to differentiate vulnerabilities using severity alone.
+
+```{r severity-distribution}
+nvd_clean %>%
+  mutate(
+    severity = replace_na(severity, "Missing"),
+    severity = factor(
+      severity,
+      levels = c(
+        "Missing", "None", "Low",
+        "Medium", "High", "Critical"
+      )
+    )
+  ) %>%
+  ggplot(aes(x = severity, fill = severity)) +
+  geom_bar() +
+  scale_fill_manual(
+    values = c(
+      "Missing" = "gray70",
+      "None" = "gray85",
+      "Low" = "#479A70",
+      "Medium" = "#D4B447",
+      "High" = "#DF8438",
+      "Critical" = "#B74141"
+    )
+  ) +
+  labs(
+    title = "Vulnerabilities by Severity",
+    subtitle = "48,150 non-rejected vulnerabilities",
+    x = "Severity",
+    y = "Number of Vulnerabilities",
+    caption = "Source: National Vulnerability Database"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+Approximately 48.8% of vulnerabilities are classified as High or Critical, including 6,492 Critical vulnerabilities. An organization with the resources to address only 10% of the full study population could not address every Critical vulnerability, highlighting the potential value of incorporating exploitation information into prioritization decisions.
+
+## 18. Export Cleaned NVD Data
+
+```{r export-nvd}
+# Stop if unresolved validation issues remain
+stopifnot(!any(nvd_validation$status == "Review"))
+
+# Confirm expected record counts
+stopifnot(
+  nrow(nvd_clean) ==
+    sum(nvd_data$vuln_status != "Rejected")
+)
+
+stopifnot(
+  n_distinct(nvd_clean$cve_id) == nrow(nvd_clean)
+)
+
+# Identify project directory
+project_root <- rprojroot::find_root(
+  rprojroot::is_git_root
+)
+
+# Create processed data folder
+processed_dir <- file.path(
+  project_root, "data", "processed"
+)
+
+dir.create(
+  processed_dir,
+  recursive = TRUE,
+  showWarnings = FALSE
+)
+
+# Export cleaned dataset
+write_csv(
+  nvd_clean,
+  file.path(processed_dir, "nvd_clean.csv")
+)
+
+# Export validation table
+write_csv(
+  nvd_validation,
+  file.path(processed_dir, "nvd_validation.csv")
+)
+
+# Export descriptive statistics
+write_csv(
+  nvd_summary,
+  file.path(processed_dir, "nvd_summary.csv")
+)
+
+# Verify files were created
+list.files(processed_dir)
+```
+
+The cleaned dataset, validation results, and descriptive statistics were exported as CSV files. The cleaned NVD dataset will serve as the foundation for merging EPSS and CISA KEV data using the unique CVE identifier.
+
+
+## Limitations
+
+CVSS measures technical vulnerability severity rather than the probability of exploitation. Differences between CVSS versions and assessment sources may affect score comparability. Additionally, NVD records are regularly updated, meaning future API requests may produce different results. These limitations support incorporating EPSS and CISA KEV data into the vulnerability prioritization analysis.

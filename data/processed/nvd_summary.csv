@@ -1,0 +1,2 @@
+total_vulnerabilities,unique_cves,scored_vulnerabilities,missing_scores,mean_cvss,median_cvss,sd_cvss,min_cvss,max_cvss
+48150,48150,47253,897,6.9,6.9,1.73,0,10
