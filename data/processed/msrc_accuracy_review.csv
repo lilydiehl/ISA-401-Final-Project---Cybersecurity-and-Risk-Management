@@ -1,0 +1,740 @@
+cve_id,msrc_title,msrc_impact_type,msrc_mitigation_available,msrc_workaround_available,msrc_customer_action_required,msrc_restart_required,msrc_remediation_summary,msrc_evidence,msrc_extraction_status,msrc_source_url,original_title,narrative_text,remediation_text,original_source_url,title_matches,source_matches,original_text_available
+CVE-2025-38136,usb: renesas_usbhs: Reorder clock handling and power management in probe,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"usb: renesas_usbhs: Reorder clock handling and power management in probe
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38136,usb: renesas_usbhs: Reorder clock handling and power management in probe,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.96.1-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38136,TRUE,TRUE,TRUE
+CVE-2025-8854,bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF),Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF)
+Customer Action Required: Yes
+Release Notes | Security Update |",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8854,bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF),"Mariner: Mariner
+CyberArk: CyberArk
+Customer Action Required: Yes","Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8854,TRUE,TRUE,TRUE
+CVE-2025-34297,KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc
+Customer Action Required: Yes
+Release Notes | Security Update | 0:9.2.6-49.azl4",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-34297,KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc,"Mariner: Mariner
+VulnCheck: VulnCheck
+Customer Action Required: Yes","Release Notes | Security Update | 0:9.2.6-49.azl4
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-34297,TRUE,TRUE,TRUE
+CVE-2025-13634,Chromium: CVE-2025-13634 Inappropriate implementation in Downloads,Unknown,Unknown,Unknown,Yes,No,Update Microsoft Edge to the documented fixed release.,"Chromium: CVE-2025-13634 Inappropriate implementation in Downloads
+Customer Action Required: Yes
+Release Notes | Security Update | No | 143.0.3650.66",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13634,Chromium: CVE-2025-13634 Inappropriate implementation in Downloads,"Description:  This CVE was assigned by Chrome.  Microsoft Edge (Chromium-based) ingests Chromium, which addresses this vulnerability. Please see  Google Chrome Releases  for more information. 
+
+FAQ:   Why is this Chrome CVE included in the Security Update Guide?  
+ The vulnerability assigned to this CVE is in Chromium Open Source Software (OSS) which is consumed by Microsoft Edge (Chromium-based). It is being documented in the Security Update Guide to announce that the latest version of Microsoft Edge (Chromium-based) is no longer vulnerable. 
+  How can I see the version of the browser?  
+ 
+ In your Microsoft Edge browser, click on the 3 dots (...) on the very right-hand side of the window 
+ Click on  Help and Feedback  
+ Click on  About Microsoft Edge  
+ 
+
+FAQ:   What is the version information for this release?  
+ 
+ 
+ 
+ Microsoft Edge Version 
+ Date Released 
+ Based on Chromium Version 
+ 
+ 
+ 
+ 
+ 143.0.3650.66 
+ 12/04/2025 
+ 143.0.7499.40/.41 
+ 
+ 
+ 
+
+Microsoft Edge (Chromium-based): Microsoft Edge (Chromium-based)
+Chrome: Chrome
+Customer Action Required: Yes","Release Notes | Security Update | No | 143.0.3650.66
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13634,TRUE,TRUE,TRUE
+CVE-2025-39797,xfrm: Duplicate SPI Handling,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"xfrm: Duplicate SPI Handling
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.104.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39797,xfrm: Duplicate SPI Handling,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.104.2-1
+CBL-Mariner Releases
+Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39797,TRUE,TRUE,TRUE
+CVE-2025-21764,ndisc: use RCU protection in ndisc_alloc_skb(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"ndisc: use RCU protection in ndisc_alloc_skb()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 5.15.180.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21764,ndisc: use RCU protection in ndisc_alloc_skb(),"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 5.15.180.1-1
+CBL-Mariner Releases
+CBL-Mariner Releases | Security Update | No | 6.6.82.1-1",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21764,TRUE,TRUE,TRUE
+CVE-2025-8176,LibTIFF tiffmedian.c get_histogram use after free,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"LibTIFF tiffmedian.c get_histogram use after free
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 4.6.0-7",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8176,LibTIFF tiffmedian.c get_histogram use after free,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+VulDB: VulDB
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 4.6.0-7
+CBL-Mariner Releases
+CBL-Mariner Releases | Security Update | No | 4.6.0-8",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8176,TRUE,TRUE,TRUE
+CVE-2025-37862,HID: pidff: Fix null pointer dereference in pidff_find_fields,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"HID: pidff: Fix null pointer dereference in pidff_find_fields
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.92.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-37862,HID: pidff: Fix null pointer dereference in pidff_find_fields,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.92.2-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-37862,TRUE,TRUE,TRUE
+CVE-2025-38684,net/sched: ets: use old 'nbands' while purging unused classes,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"net/sched: ets: use old 'nbands' while purging unused classes
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38684,net/sched: ets: use old 'nbands' while purging unused classes,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38684,TRUE,TRUE,TRUE
+CVE-2025-57807,ImageMagick BlobStream Forward-Seek Under-Allocation,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"ImageMagick BlobStream Forward-Seek Under-Allocation
+Customer Action Required: Yes
+Release Notes | Security Update | 1:7.1.2.32-6.azl4",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-57807,ImageMagick BlobStream Forward-Seek Under-Allocation,"Mariner: Mariner
+GitHub_M: GitHub_M
+Customer Action Required: Yes","Release Notes | Security Update | 1:7.1.2.32-6.azl4
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-57807,TRUE,TRUE,TRUE
+CVE-2025-46819,Redis is vulnerable to DoS via specially crafted LUA scripts,Denial of service,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"Redis is vulnerable to DoS via specially crafted LUA scripts
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 8.0.6-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-46819,Redis is vulnerable to DoS via specially crafted LUA scripts,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+GitHub_M: GitHub_M
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 8.0.6-1
+CBL-Mariner Releases
+Release Notes | Security Update | 0:8.1.5-2.azl4
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-46819,TRUE,TRUE,TRUE
+CVE-2025-53801,Microsoft DWM Core Library Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Microsoft DWM Core Library Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5065428 | Security Update | Yes | 10.0.17763.7792",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53801,Microsoft DWM Core Library Elevation of Privilege Vulnerability,"Description:  Untrusted pointer dereference in Windows DWM allows an authorized attacker to elevate privileges locally. 
+
+FAQ:   What privileges could be gained by an attacker who successfully exploited this vulnerability?  
+ An attacker who successfully exploited this vulnerability could gain SYSTEM privileges. 
+
+Windows DWM: Windows DWM
+Microsoft: Microsoft
+Customer Action Required: Yes","5065428 | Security Update | Yes | 10.0.17763.7792
+5065428
+5065432 | Security Update | Yes | 10.0.20348.4171
+5065432
+5065306 | Security Hotpatch Update | Yes | 10.0.20348.4106
+5065306
+5065429 | Security Update | Yes | 10.0.19044.6332
+5065429
+5065431 | Security Update | Yes | 10.0.22621.5909
+5065431
+5065429 | Security Update | Yes | 10.0.19045.6332
+5065431 | Security Update | Yes | 10.0.22631.5909
+5065425 | Security Update | Yes | 10.0.25398.1849
+5065425
+5065430 | Security Update | Yes | 10.0.10240.21128
+5065430
+5065427 | Security Update | Yes | 10.0.14393.8422
+5065427",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53801,TRUE,TRUE,TRUE
+CVE-2025-59259,Windows Local Session Manager (LSM) Denial of Service Vulnerability,Denial of service,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Local Session Manager (LSM) Denial of Service Vulnerability
+Customer Action Required: Yes
+5066586 | Security Update | Yes | 10.0.17763.7919",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59259,Windows Local Session Manager (LSM) Denial of Service Vulnerability,"Description:  Improper validation of specified type of input in Windows Local Session Manager (LSM) allows an authorized attacker to deny service over a network. 
+
+Windows Local Session Manager (LSM): Windows Local Session Manager (LSM)
+Microsoft: Microsoft
+Customer Action Required: Yes","5066586 | Security Update | Yes | 10.0.17763.7919
+5066586
+5066782 | Security Update | Yes | 10.0.20348.4294
+5066782
+5066791 | Security Update | Yes | 10.0.19044.6456
+5066791
+5066793 | Security Update | Yes | 10.0.22621.6060
+5066793
+5066791 | Security Update | Yes | 10.0.19045.6456
+5066835 | Security Update | Yes | 10.0.26100.6899
+5066835
+5066835 | Security Update | Yes | 10.0.26200.6899
+5066793 | Security Update | Yes | 10.0.22631.6060
+5066780 | Security Update | Yes | 10.0.25398.1913
+5066780
+5066837 | Security Update | Yes | 10.0.10240.21161
+5066837
+5066836 | Security Update | Yes | 10.0.14393.8519
+5066836
+5066875 | Monthly Rollup | Yes | 6.2.9200.25722
+5066875
+5066873 | Monthly Rollup | Yes | 6.3.9600.22824
+5066873",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59259,TRUE,TRUE,TRUE
+CVE-2025-43857,net-imap rubygem vulnerable to possible DoS by memory exhaustion,Denial of service,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"net-imap rubygem vulnerable to possible DoS by memory exhaustion
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-43857,net-imap rubygem vulnerable to possible DoS by memory exhaustion,"Mariner: Mariner
+GitHub_M: GitHub_M
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-43857,TRUE,TRUE,TRUE
+CVE-2025-21378,Windows CSC Service Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows CSC Service Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5050008 | Security Update | Yes | 10.0.17763.6775",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21378,Windows CSC Service Elevation of Privilege Vulnerability,"FAQ:   What privileges could be gained by an attacker who successfully exploited this vulnerability?  
+ An attacker who successfully exploited this vulnerability could gain SYSTEM privileges. 
+
+Windows Client-Side Caching (CSC) Service: Windows Client-Side Caching (CSC) Service
+Microsoft: Microsoft
+Customer Action Required: Yes","5050008 | Security Update | Yes | 10.0.17763.6775
+5050008
+5049983 | Security Update | Yes | 10.0.20348.3091
+5049983
+5049981 | Security Update | Yes | 10.0.19044.5371
+5049981
+5050021 | Security Update | Yes | 10.0.22621.4751
+5050021
+5049981 | Security Update | Yes | 10.0.19045.5371
+5050009 | Security Update | Yes | 10.0.26100.2894
+5050009
+5050021 | Security Update | Yes | 10.0.22631.4751
+5049984 | Security Update | Yes | 10.0.25398.1369
+5049984
+5050013 | Security Update | Yes | 10.0.10240.20890
+5050013
+5049993 | Security Update | Yes | 10.0.14393.7699
+5049993
+5050004 | Monthly Rollup | Yes | 6.2.9200.25273
+5050004
+5050048 | Monthly Rollup | Yes | 6.3.9600.22371
+5050048",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21378,TRUE,TRUE,TRUE
+CVE-2025-26627,Azure Arc Installer Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Conditional,Replace the previous Group Policy Object using updated scripts and apply the new Group Policy Object.,"Unassign and delete the previous Group Policy Object from the Group Policy Management Console (GPMC).
+Customer Action Required: Yes
+What's new | Security Update | Maybe | 1.0.10
+Azure Arc Installer Elevation of Privilege Vulnerability",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26627,Azure Arc Installer Elevation of Privilege Vulnerability,"Description:  Improper neutralization of special elements used in a command ('command injection') in Azure Arc allows an authorized attacker to elevate privileges locally. 
+
+FAQ:   What privileges could be gained by an attacker who successfully exploited this vulnerability?  
+ An attacker who successfully exploited this vulnerability could gain SYSTEM privileges. 
+
+FAQ:   How do I know if I'm affected by this vulnerability?  
+ Only machines onboarded via Group Policy that have the GPO applied to them are affected. 
+ The GPO name is '[MSFT] Azure Arc Servers Onboarding' followed by a datetimestamp
+e.g. '[MSFT] Azure Arc Servers Onboarding20250220113589' 
+  What steps are needed to protect from this vulnerability?  
+ 
+ Unassign and delete the previous Group Policy Object from the Group Policy Management Console (GPMC). 
+ Download the new scripts from the  Fixed agent proxy parameter  release in the Github repository  1.0.10 . 
+ Run the DeployGPO script as before using the same parameters. 
+ Assign the new Group Policy Object to your groups/domains/units. 
+ 
+ For further information, please go to the Arc blade of Azure Portal and follow the instructions for GPO onboarding. 
+ Only machines onboarded via Group Policy that have the GPO applied to them are affected 
+ The GPO name is '[MSFT] Azure Arc Servers Onboarding' followed by a datetimestamp
+e.g. '[MSFT] Azure Arc Servers Onboarding20250220113589' 
+
+FAQ:   According to the CVSS metric, the attack complexity is high (AC:H). What does that mean for this vulnerability?  
+ Successful exploitation of this vulnerability requires an attacker to carefully time their actions to exploit the timing differences in the execution of specific operations. They must accurately measure these timing variations to infer sensitive information or gain unauthorized access. This often involves sophisticated techniques to manipulate and observe the timing behavior of the target system. 
+
+Azure Arc: Azure Arc
+Microsoft: Microsoft
+Customer Action Required: Yes","What's new | Security Update | Maybe | 1.0.10
+What's new",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26627,TRUE,TRUE,TRUE
+CVE-2025-38074,vhost-scsi: protect vq->log_used with vq->mutex,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"vhost-scsi: protect vq->log_used with vq->mutex
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38074,vhost-scsi: protect vq->log_used with vq->mutex,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38074,TRUE,TRUE,TRUE
+CVE-2025-47968,Microsoft AutoUpdate (MAU) Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Conditional,Apply the applicable security updates listed in the advisory.,"Microsoft AutoUpdate (MAU) Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+MAU | Security Update | Maybe | 4.79",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-47968,Microsoft AutoUpdate (MAU) Elevation of Privilege Vulnerability,"Description:  Improper input validation in Microsoft AutoUpdate (MAU) allows an authorized attacker to elevate privileges locally. 
+
+FAQ:   What privileges could be gained by an attacker who successfully exploited this vulnerability?  
+ An attacker who successfully exploited this vulnerability could gain ROOT privileges. 
+
+FAQ:   Is the Preview Pane an attack vector for this vulnerability?  
+ No, the Preview Pane is not an attack vector. 
+
+FAQ:   How could an attacker exploit this vulnerability?  
+ A user can download an installer and before the user runs the installer, the attacker could replace it with a malicious installer. When the victim runs the malicious installer the attacker could elevate their privileges. 
+
+Microsoft AutoUpdate (MAU): Microsoft AutoUpdate (MAU)
+Microsoft: Microsoft
+Customer Action Required: Yes","MAU | Security Update | Maybe | 4.79
+MAU",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-47968,TRUE,TRUE,TRUE
+CVE-2025-11931,Integer Underflow Leads to Out-of-Bounds Access in XChaCha20-Poly1305 Decrypt,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"Integer Underflow Leads to Out-of-Bounds Access in XChaCha20-Poly1305 Decrypt
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-11931,Integer Underflow Leads to Out-of-Bounds Access in XChaCha20-Poly1305 Decrypt,"Mariner: Mariner
+wolfSSL: wolfSSL
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-11931,TRUE,TRUE,TRUE
+CVE-2025-38038,cpufreq: amd-pstate: Remove unnecessary driver_lock in set_boost,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"cpufreq: amd-pstate: Remove unnecessary driver_lock in set_boost
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38038,cpufreq: amd-pstate: Remove unnecessary driver_lock in set_boost,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38038,TRUE,TRUE,TRUE
+CVE-2025-38060,bpf: copy_verifier_state() should copy 'loop_entry' field,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"bpf: copy_verifier_state() should copy 'loop_entry' field
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38060,bpf: copy_verifier_state() should copy 'loop_entry' field,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.96.2-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38060,TRUE,TRUE,TRUE
+CVE-2025-49733,Win32k Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Win32k Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5062557 | Security Update | Yes | 10.0.17763.7558",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-49733,Win32k Elevation of Privilege Vulnerability,"Description:  Use after free in Windows Win32K - ICOMP allows an authorized attacker to elevate privileges locally. 
+
+FAQ:   What privileges could be gained by an attacker who successfully exploited the vulnerability?  
+ A local, authenticated attacker could gain elevated local system or administrator privileges through a vulnerability in the Win32k.sys driver. 
+
+Windows Win32K - ICOMP: Windows Win32K - ICOMP
+Microsoft: Microsoft
+Customer Action Required: Yes","5062557 | Security Update | Yes | 10.0.17763.7558
+5062557
+5062572 | Security Update | Yes | 10.0.20348.3932
+5062572
+5062554 | Security Update | Yes | 10.0.19044.6093
+5062554
+5062552 | Security Update | Yes | 10.0.22621.5624
+5062552
+5062554 | Security Update | Yes | 10.0.19045.6093
+5062553 | Security Update | Yes | 10.0.26100.4652
+5062553
+5062552 | Security Update | Yes | 10.0.22631.5624
+5062570 | Security Update | Yes | 10.0.25398.1732
+5062570",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-49733,TRUE,TRUE,TRUE
+CVE-2025-32701,Windows Common Log File System Driver Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Common Log File System Driver Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5058392 | Security Update | Yes | 10.0.17763.7314",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32701,Windows Common Log File System Driver Elevation of Privilege Vulnerability,"Description:  Use after free in Windows Common Log File System Driver allows an authorized attacker to elevate privileges locally. 
+
+FAQ:   What privileges could be gained by an attacker who successfully exploited this vulnerability?  
+ An attacker who successfully exploited this vulnerability could gain SYSTEM privileges. 
+
+Windows Common Log File System Driver: Windows Common Log File System Driver
+Microsoft: Microsoft
+Customer Action Required: Yes","5058392 | Security Update | Yes | 10.0.17763.7314
+5058392
+5058385 | Security Update | Yes | 10.0.20348.3692
+5058385
+5058500 | SecurityHotpatchUpdate | Yes | 10.0.20348.3630
+5058500
+5058379 | Security Update | Yes | 10.0.19044.5854
+5058379
+5058405 | Security Update | Yes | 10.0.22621.5335
+5058405
+5058379 | Security Update | Yes | 10.0.19045.5854
+5058411 | Security Update | Yes | 10.0.26100.4061
+5058411
+5058497 | SecurityHotpatchUpdate | Yes | 10.0.26100.3981
+5058497
+5058405 | Security Update | Yes | 10.0.22631.5335
+5058384 | Security Update | Yes | 10.0.25398.1611
+5058384
+5058387 | Security Update | Yes | 10.0.10240.21014
+5058387
+5058383 | Security Update | Yes | 10.0.14393.8066
+5058383
+5058449 | Monthly Rollup | Yes | 6.0.6003.23279
+5058449
+5058429 | Security Only | Yes | 6.0.6003.23279
+5058429
+5058430 | Monthly Rollup | Yes | 6.1.7601.27729
+5058430
+5058454 | Security Only | Yes | 6.1.7601.27729
+5058454
+5058451 | Monthly Rollup | Yes | 6.2.9200.25475
+5058451
+5058403 | Monthly Rollup | Yes | 6.3.9600.22577
+5058403",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32701,TRUE,TRUE,TRUE
+CVE-2025-26664,Windows Routing and Remote Access Service (RRAS) Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Routing and Remote Access Service (RRAS) Information Disclosure Vulnerability
+Customer Action Required: Yes
+5055519 | Security Update | Yes | 10.0.17763.7136",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26664,Windows Routing and Remote Access Service (RRAS) Information Disclosure Vulnerability,"Description:  Buffer over-read in Windows Routing and Remote Access Service (RRAS) allows an unauthorized attacker to disclose information over a network. 
+
+FAQ:   What type of information could be disclosed by this vulnerability?  
+ An attacker who successfully exploited this vulnerability could potentially read portions of heap memory. 
+
+FAQ:   According to the CVSS metric, user interaction is required (UI:R). What interaction would the user have to do?  
+ This attack requires an admin user on the client to connect to a malicious server and then take specific actions which could result in information disclosure. 
+
+Windows Routing and Remote Access Service (RRAS): Windows Routing and Remote Access Service (RRAS)
+Microsoft: Microsoft
+Customer Action Required: Yes","5055519 | Security Update | Yes | 10.0.17763.7136
+5055519
+5055526 | Security Update | Yes | 10.0.20348.3453
+5055526
+5055523 | Security Update | Yes | 10.0.26100.3775
+5055523
+5055527 | Security Update | Yes | 10.0.25398.1551
+5055527
+5055521 | Security Update | Yes | 10.0.14393.7969
+5055521
+5055609 | Monthly Rollup | Yes | 6.0.6003.23220
+5055609
+5055596 | Security Only | Yes | 6.0.6003.23220
+5055596
+5055561 | Monthly Rollup | Yes | 6.1.7601.27670
+5055561
+5055570 | Security Only | Yes | 6.1.7601.27670
+5055570
+5055581 | Monthly Rollup | Yes | 6.2.9200.25423
+5055581
+5055557 | Monthly Rollup | Yes | 6.3.9600.22523
+5055557",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26664,TRUE,TRUE,TRUE
+CVE-2025-21690,scsi: storvsc: Ratelimit warning logs to prevent VM denial of service,Denial of service,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"scsi: storvsc: Ratelimit warning logs to prevent VM denial of service
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 5.15.180.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21690,scsi: storvsc: Ratelimit warning logs to prevent VM denial of service,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 5.15.180.1-1
+CBL-Mariner Releases
+CBL-Mariner Releases | Security Update | No | 6.6.76.1-1",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21690,TRUE,TRUE,TRUE
+CVE-2025-26651,Windows Local Session Manager (LSM) Denial of Service Vulnerability,Denial of service,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Local Session Manager (LSM) Denial of Service Vulnerability
+Customer Action Required: Yes
+5055526 | Security Update | Yes | 10.0.20348.3453",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26651,Windows Local Session Manager (LSM) Denial of Service Vulnerability,"Description:  Exposed dangerous method or function in Windows Local Session Manager (LSM) allows an authorized attacker to deny service over a network. 
+
+Windows Local Session Manager (LSM): Windows Local Session Manager (LSM)
+Microsoft: Microsoft
+Customer Action Required: Yes","5055526 | Security Update | Yes | 10.0.20348.3453
+5055526
+5055528 | Security Update | Yes | 10.0.22621.5189
+5055528
+5055523 | Security Update | Yes | 10.0.26100.3775
+5055523
+5055528 | Security Update | Yes | 10.0.22631.5189
+5055527 | Security Update | Yes | 10.0.25398.1551
+5055527",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26651,TRUE,TRUE,TRUE
+CVE-2025-21390,Microsoft Excel Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,Mixed,Apply all updates offered for the installed software.,"Customers should apply all updates offered for the software installed on their systems.
+Customer Action Required: Yes
+5002679 | Security Update | Maybe | 16.0.10416.20058
+Click to Run | Security Update | No | https://aka.ms/OfficeSecurityReleases",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21390,Microsoft Excel Remote Code Execution Vulnerability,"FAQ:   According to the CVSS metric, the attack vector is local (AV:L). Why does the CVE title indicate that this is a remote code execution?  
+ The word  Remote  in the title refers to the location of the attacker. This type of exploit is sometimes referred to as Arbitrary Code Execution (ACE). The attack itself is carried out locally. This means an attacker or victim needs to execute code from the local machine to exploit the vulnerability. 
+
+FAQ:   How could an attacker exploit this vulnerability?  
+ To exploit this vulnerability, an attacker would first have to log on to the system. An attacker could then run a specially crafted application that could exploit the vulnerability and take control of an affected system. 
+ Additionally, an attacker could convince a local user to open a malicious file. The attacker would have to convince the user to click a link, typically by way of an enticement in an email or instant message, and then convince them to open the specially crafted file. 
+
+FAQ:   There are multiple update packages available for some of the affected software. Do I need to install all the updates listed in the Security Updates table for the software?  
+ Yes. Customers should apply all updates offered for the software installed on their systems. If multiple updates apply, they can be installed in any order. 
+
+FAQ:   Is the Preview Pane an attack vector for this vulnerability?  
+ Yes, the Preview Pane is an attack vector. 
+
+Microsoft Office Excel: Microsoft Office Excel
+Microsoft: Microsoft
+Customer Action Required: Yes","5002679 | Security Update | Maybe | 16.0.10416.20058
+5002679
+Click to Run | Security Update | No | https://aka.ms/OfficeSecurityReleases
+Click to Run
+Release Notes | Security Update | Maybe | 16.94.25020927
+Release Notes
+5002687 | Security Update | Maybe | 16.0.5487.1000
+5002687
+5002179 | Security Update | Maybe | 16.0.5487.1000
+5002179",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21390,TRUE,TRUE,TRUE
+CVE-2025-59248,Microsoft Exchange Server Spoofing Vulnerability,Other,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Microsoft Exchange Server Spoofing Vulnerability
+Customer Action Required: Yes
+5066366 | Security Update | Yes | 15.02.2562.029",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59248,Microsoft Exchange Server Spoofing Vulnerability,"Description:  Improper input validation in Microsoft Exchange Server allows an unauthorized attacker to perform spoofing over a network. 
+
+Microsoft Exchange Server: Microsoft Exchange Server
+Microsoft: Microsoft
+Customer Action Required: Yes","5066366 | Security Update | Yes | 15.02.2562.029
+5066366
+5066367 | Security Update | Yes | 15.02.1748.039
+5066367
+5066369 | Security Update | Yes | 15.01.2507.061
+5066369
+5066368 | Security Update | Yes | 15.02.1544.036
+5066368",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59248,TRUE,TRUE,TRUE
+CVE-2025-38575,ksmbd: use aead_request_free to match aead_request_alloc,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"ksmbd: use aead_request_free to match aead_request_alloc
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.92.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38575,ksmbd: use aead_request_free to match aead_request_alloc,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.92.2-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38575,TRUE,TRUE,TRUE
+CVE-2025-13837,Out-of-memory when loading Plist,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"Out-of-memory when loading Plist
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 3.12.9-7",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13837,Out-of-memory when loading Plist,"Mariner: Mariner
+PSF: PSF
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 3.12.9-7
+CBL-Mariner Releases
+CBL-Mariner Releases | Security Update | No | 3.9.19-20
+Release Notes | Security Update | 3.9.19-20
+Release Notes
+Release Notes | Security Update | ",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13837,TRUE,TRUE,TRUE
+CVE-2025-31498,c-ares has a use-after-free in read_answers(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"c-ares has a use-after-free in read_answers()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 3.1.9-4",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-31498,c-ares has a use-after-free in read_answers(),"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+GitHub_M: GitHub_M
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 3.1.9-4
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-31498,TRUE,TRUE,TRUE
+CVE-2025-55683,Windows Kernel Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Kernel Information Disclosure Vulnerability
+Customer Action Required: Yes
+5066586 | Security Update | Yes | 10.0.17763.7919",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-55683,Windows Kernel Information Disclosure Vulnerability,"Description:  Exposure of sensitive information to an unauthorized actor in Windows Kernel allows an authorized attacker to disclose information locally. 
+
+FAQ:   What type of information could be disclosed by this vulnerability?  
+ Exploiting this vulnerability could allow the disclosure of certain memory address within kernel space. Knowing the exact location of kernel memory could be potentially leveraged by an attacker for other malicious activities. 
+
+Windows Kernel: Windows Kernel
+Microsoft: Microsoft
+Customer Action Required: Yes","5066586 | Security Update | Yes | 10.0.17763.7919
+5066586
+5066782 | Security Update | Yes | 10.0.20348.4294
+5066782
+5066835 | Security Update | Yes | 10.0.26100.6899
+5066835
+5066780 | Security Update | Yes | 10.0.25398.1913
+5066780
+5066836 | Security Update | Yes | 10.0.14393.8519
+5066836",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-55683,TRUE,TRUE,TRUE
+CVE-2025-38319,drm/amd/pp: Fix potential NULL pointer dereference in atomctrl_initialize_mc_reg_table,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"drm/amd/pp: Fix potential NULL pointer dereference in atomctrl_initialize_mc_reg_table
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38319,drm/amd/pp: Fix potential NULL pointer dereference in atomctrl_initialize_mc_reg_table,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.96.1-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38319,TRUE,TRUE,TRUE
+CVE-2025-66418,urllib3 allows an unbounded number of links in the decompression chain,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"urllib3 allows an unbounded number of links in the decompression chain
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 1.26.19-3",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-66418,urllib3 allows an unbounded number of links in the decompression chain,"Mariner: Mariner
+GitHub_M: GitHub_M
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 1.26.19-3
+CBL-Mariner Releases
+CBL-Mariner Releases | Security Update | No | 2.0.7-3
+Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-66418,TRUE,TRUE,TRUE
+CVE-2025-31049,WordPress Dash <= 1.3 - PHP Object Injection Vulnerability,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"WordPress Dash <= 1.3 - PHP Object Injection Vulnerability
+Customer Action Required: Yes
+Release Notes | Security Update |",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-31049,WordPress Dash <= 1.3 - PHP Object Injection Vulnerability,"Mariner: Mariner
+Patchstack: Patchstack
+Customer Action Required: Yes","Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-31049,TRUE,TRUE,TRUE
+CVE-2025-38081,spi-rockchip: Fix register out of bounds access,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"spi-rockchip: Fix register out of bounds access
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38081,spi-rockchip: Fix register out of bounds access,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.96.1-1
+CBL-Mariner Releases
+Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38081,TRUE,TRUE,TRUE
+CVE-2025-59234,Microsoft Office Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,Mixed,Apply the applicable security updates listed in the advisory.,"Microsoft Office Remote Code Execution Vulnerability
+Customer Action Required: Yes
+5002792 | Security Update | Maybe | 16.0.5522.1000
+Click to Run | Security Update | No | https://aka.ms/OfficeSecurityReleases",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59234,Microsoft Office Remote Code Execution Vulnerability,"Description:  Use after free in Microsoft Office allows an unauthorized attacker to execute code locally. 
+
+FAQ:   According to the CVSS metric, the attack vector is local (AV:L). Why does the CVE title indicate that this is a remote code execution?  
+ The word  Remote  in the title refers to the location of the attacker. This type of exploit is sometimes referred to as Arbitrary Code Execution (ACE). The attack itself is carried out locally. This means an attacker or victim needs to execute code from the local machine to exploit the vulnerability. 
+
+FAQ:   According to the CVSS metric, user interaction is required (UI:R). What interaction would the user have to do?  
+ An attacker must send a user a malicious Office file and convince them to open it. 
+
+FAQ:   Is the Preview Pane an attack vector for this vulnerability?  
+ Yes, the Preview Pane is an attack vector. 
+
+Microsoft Office: Microsoft Office
+Microsoft: Microsoft
+Customer Action Required: Yes","5002792 | Security Update | Maybe | 16.0.5522.1000
+5002792
+Click to Run | Security Update | No | https://aka.ms/OfficeSecurityReleases
+Click to Run
+Release Notes | Security Update | Maybe | 16.102.25101223
+Release Notes
+Release Notes | Security Update | Maybe | 16.0.19328.20000",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59234,TRUE,TRUE,TRUE
+CVE-2025-40192,"Revert ""ipmi: fix msg stack when IPMI is disconnected""",Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"Revert ""ipmi: fix msg stack when IPMI is disconnected""
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.117.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40192,"Revert ""ipmi: fix msg stack when IPMI is disconnected""","Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.117.1-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40192,TRUE,TRUE,TRUE
+CVE-2025-39810,bnxt_en: Fix memory corruption when FW resources change during ifdown,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"bnxt_en: Fix memory corruption when FW resources change during ifdown
+Customer Action Required: Yes
+Release Notes | Security Update |",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39810,bnxt_en: Fix memory corruption when FW resources change during ifdown,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39810,TRUE,TRUE,TRUE
+CVE-2025-38478,comedi: Fix initialization of data for instructions that write to subdevice,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"comedi: Fix initialization of data for instructions that write to subdevice
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38478,comedi: Fix initialization of data for instructions that write to subdevice,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38478,TRUE,TRUE,TRUE
+CVE-2025-48002,Windows Hyper-V Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Hyper-V Information Disclosure Vulnerability
+Customer Action Required: Yes
+5062553 | Security Update | Yes | 10.0.26100.4652",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-48002,Windows Hyper-V Information Disclosure Vulnerability,"Description:  Integer overflow or wraparound in Windows Hyper-V allows an authorized attacker to disclose information over an adjacent network. 
+
+FAQ:   According to the CVSS metric, the attack vector is adjacent (AV:A). What does that mean for this vulnerability?  
+ Successful exploitation of this vulnerability requires that an attacker will need to first gain access to the restricted network before running an attack. 
+
+FAQ:   What type of information could be disclosed by this vulnerability?  
+ An attacker who successfully exploited this vulnerability could potentially read portions of heap memory. 
+
+Role: Windows Hyper-V: Role: Windows Hyper-V
+Microsoft: Microsoft
+Customer Action Required: Yes","5062553 | Security Update | Yes | 10.0.26100.4652
+5062553",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-48002,TRUE,TRUE,TRUE
+CVE-2025-40064,smc: Fix use-after-free in __pnet_find_base_ndev().,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"smc: Fix use-after-free in __pnet_find_base_ndev().
+Customer Action Required: Yes
+Release Notes | Security Update | 6.6.157.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40064,smc: Fix use-after-free in __pnet_find_base_ndev().,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","Release Notes | Security Update | 6.6.157.1-1
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40064,TRUE,TRUE,TRUE
+CVE-2025-40097,ALSA: hda: Fix missing pointer check in hda_component_manager_init function,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"ALSA: hda: Fix missing pointer check in hda_component_manager_init function
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40097,ALSA: hda: Fix missing pointer check in hda_component_manager_init function,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes",,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40097,TRUE,TRUE,TRUE
+CVE-2025-40194,cpufreq: intel_pstate: Fix object lifecycle issue in update_qos_request(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"cpufreq: intel_pstate: Fix object lifecycle issue in update_qos_request()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.117.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40194,cpufreq: intel_pstate: Fix object lifecycle issue in update_qos_request(),"Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.117.1-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40194,TRUE,TRUE,TRUE
+CVE-2025-21342,Microsoft Edge (Chromium-based) Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,No,Apply the documented Microsoft Edge security update.,"Microsoft Edge (Chromium-based) Remote Code Execution Vulnerability
+Customer Action Required: Yes
+Release Notes | Security Update | No | 133.0.3065.51",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21342,Microsoft Edge (Chromium-based) Remote Code Execution Vulnerability,"FAQ:   According to the CVSS metrics, successful exploitation of this vulnerability could lead to major loss of confidentiality (C:H), and integrity (I:H), and some loss of availability (A:L). What does that mean for this vulnerability?  
+ An attacker who successfully exploited this vulnerability could view sensitive information (Confidentiality), make changes to disclosed information (Integrity), and they might be able to force a crash within the browser tab (Availability). 
+
+FAQ:   What is the version information for this release?  
+ 
+ 
+ 
+ Microsoft Edge Version 
+ Date Released 
+ Based on Chromium Version 
+ 
+ 
+ 
+ 
+ 133.0.3065.51 
+ 2/6/2025 
+ 133.0.6943.53/54 
+ 
+ 
+ 
+
+FAQ:   According to the CVSS metric, the attack vector is network (AV:N) and user interaction is required (UI:R). What is the target context of the remote code execution?  
+ Successful exploitation of this vulnerability requires the victim user to click a malicious link so that the attacker can initiate remote code execution on the renderer process. 
+
+Microsoft Edge (Chromium-based): Microsoft Edge (Chromium-based)
+Microsoft: Microsoft
+Customer Action Required: Yes","Release Notes | Security Update | No | 133.0.3065.51
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21342,TRUE,TRUE,TRUE
+CVE-2025-22870,HTTP Proxy bypass using IPv6 Zone IDs in golang.org/x/net,Other,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"HTTP Proxy bypass using IPv6 Zone IDs in golang.org/x/net
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 2.6.1-22",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-22870,HTTP Proxy bypass using IPv6 Zone IDs in golang.org/x/net,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Go: Go
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 2.6.1-22
+CBL-Mariner Releases
+CBL-Mariner Releases | Security Update | No | 1.22.7-4
+CBL-Mariner Releases | Security Update | No | 1.9.5-11
+CBL-Mariner Releases | Security Update | No | 10.25.1-4
+CBL-Mariner Releases | Security Update | No | 1.31.0-6
+CBL-Mariner Releases | Security Update | No | 19.0.4-6
+CBL-Mariner Releases | Security Update | No | 1.18.8-8
+CBL-Mariner Releases | Security Update | No | 3.5.1-5
+CBL-Mariner Releases | Security Update | No | 1.29.4-14
+CBL-Mariner Releases | Security Update | No | 17.0.7-7
+CBL-Mariner Releases | Security Update | No | 2.45.4-12
+CBL-Mariner Releases | Security Update | No | 1.9.5-8
+CBL-Mariner Releases | Security Update | No | 2.14.1-6
+CBL-Mariner Releases | Security Update | No | 3.6.1-2
+CBL-Mariner Releases | Security Update | No | 1.7.0-3
+CBL-Mariner Releases | Security Update | No | 2.7.5-3
+CBL-Mariner Releases | Security Update | No | 0.8.2-2
+CBL-Mariner Releases | Security Update | No | 2.4.0-29
+Security Update",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-22870,TRUE,TRUE,TRUE
+CVE-2025-33071,Windows KDC Proxy Service (KPSSVC) Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows KDC Proxy Service (KPSSVC) Remote Code Execution Vulnerability
+Customer Action Required: Yes
+5060531 | Security Update | Yes | 10.0.17763.7434",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33071,Windows KDC Proxy Service (KPSSVC) Remote Code Execution Vulnerability,"Description:  Use after free in Windows KDC Proxy Service (KPSSVC) allows an unauthorized attacker to execute code over a network. 
+
+FAQ:   How could an attacker exploit this vulnerability?  
+ An unauthenticated attacker could use a specially crafted application to leverage a cryptographic protocol vulnerability in Kerberos Key Distribution Center Proxy Service to perform remote code execution against the target. 
+
+FAQ:   Are all Windows Servers affected by this vulnerability?  
+ This vulnerability only affects Windows Servers that are configured as a  [MS-KKDCP]: Kerberos Key Distribution Center (KDC) Proxy Protocol  server. Domain controllers are not affected. 
+
+FAQ:   According to the CVSS metric, the attack complexity is high (AC:H). What does that mean for this vulnerability?  
+ Successful exploitation of this vulnerability requires an attacker to win a race condition. 
+
+Windows KDC Proxy Service (KPSSVC): Windows KDC Proxy Service (KPSSVC)
+Microsoft: Microsoft
+Customer Action Required: Yes","5060531 | Security Update | Yes | 10.0.17763.7434
+5060531
+5060526 | Security Update | Yes | 10.0.20348.3807
+5060526
+5060525 | SecurityHotpatchUpdate | Yes | 10.0.20348.3745
+5060525
+5060842 | Security Update | Yes | 10.0.26100.4349
+5060842
+5060841 | SecurityHotpatchUpdate | Yes | 10.0.26100.4270
+5060841
+5060118 | Security Update | Yes | 10.0.25398.1665
+5060118
+5061010 | Security Update | Yes | 10.0.14393.8148
+5061010
+5061059 | Monthly Rollup | Yes | 6.2.9200.25522
+5061059
+5061018 | Monthly Rollup | Yes | 6.3.9600.22620
+5061018",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33071,TRUE,TRUE,TRUE
+CVE-2025-39718,vsock/virtio: Validate length in packet header before skb_put(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"vsock/virtio: Validate length in packet header before skb_put()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.104.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39718,vsock/virtio: Validate length in packet header before skb_put(),"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","CBL-Mariner Releases | Security Update | No | 6.6.104.2-1
+CBL-Mariner Releases",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39718,TRUE,TRUE,TRUE
+CVE-2025-33051,Microsoft Exchange Server Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Microsoft Exchange Server Information Disclosure Vulnerability
+Customer Action Required: Yes
+5063222 | Security Update | Yes | 15.02.1544.033",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33051,Microsoft Exchange Server Information Disclosure Vulnerability,"Description:  Exposure of sensitive information to an unauthorized actor in Microsoft Exchange Server allows an unauthorized attacker to disclose information over a network. 
+
+FAQ:   What type of information could be disclosed by this vulnerability?  
+ The type of information that could be disclosed if an attacker successfully exploited this vulnerability is whether an email address exists on the server or not. 
+
+Microsoft Exchange Server: Microsoft Exchange Server
+Microsoft: Microsoft
+Customer Action Required: Yes","5063222 | Security Update | Yes | 15.02.1544.033
+5063222
+5063223 | Security Update | Yes | 15.01.2507.058
+5063223
+5063221 | Security Update | Yes | 15.02.1748.036
+5063221
+5063224 | Security Update | Yes | 15.02.2562.020
+5063224",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33051,TRUE,TRUE,TRUE
+CVE-2025-39789,crypto: x86/aegis - Add missing error checks,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"crypto: x86/aegis - Add missing error checks
+Customer Action Required: Yes
+Release Notes | Security Update |",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39789,crypto: x86/aegis - Add missing error checks,"FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+ One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+
+Mariner: Mariner
+Linux: Linux
+Customer Action Required: Yes","Release Notes | Security Update | 
+Release Notes",https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39789,TRUE,TRUE,TRUE

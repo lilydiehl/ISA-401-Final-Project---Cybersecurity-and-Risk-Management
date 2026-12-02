@@ -1,0 +1,147 @@
+cve_id,msrc_title,msrc_impact_type,msrc_mitigation_available,msrc_workaround_available,msrc_customer_action_required,msrc_restart_required,msrc_remediation_summary,msrc_evidence,msrc_extraction_status,msrc_source_url
+CVE-2025-38136,usb: renesas_usbhs: Reorder clock handling and power management in probe,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"usb: renesas_usbhs: Reorder clock handling and power management in probe
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38136
+CVE-2025-8854,bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF),Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF)
+Customer Action Required: Yes
+Release Notes | Security Update | ",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8854
+CVE-2025-34297,KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc
+Customer Action Required: Yes
+Release Notes | Security Update | 0:9.2.6-49.azl4",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-34297
+CVE-2025-13634,Chromium: CVE-2025-13634 Inappropriate implementation in Downloads,Unknown,Unknown,Unknown,Yes,No,Update Microsoft Edge to the documented fixed release.,"Chromium: CVE-2025-13634 Inappropriate implementation in Downloads
+Customer Action Required: Yes
+Release Notes | Security Update | No | 143.0.3650.66",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13634
+CVE-2025-39797,xfrm: Duplicate SPI Handling,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"xfrm: Duplicate SPI Handling
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.104.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39797
+CVE-2025-21764,ndisc: use RCU protection in ndisc_alloc_skb(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"ndisc: use RCU protection in ndisc_alloc_skb()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 5.15.180.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21764
+CVE-2025-8176,LibTIFF tiffmedian.c get_histogram use after free,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"LibTIFF tiffmedian.c get_histogram use after free
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 4.6.0-7",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8176
+CVE-2025-37862,HID: pidff: Fix null pointer dereference in pidff_find_fields,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"HID: pidff: Fix null pointer dereference in pidff_find_fields
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.92.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-37862
+CVE-2025-38684,net/sched: ets: use old 'nbands' while purging unused classes,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"net/sched: ets: use old 'nbands' while purging unused classes
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38684
+CVE-2025-57807,ImageMagick BlobStream Forward-Seek Under-Allocation,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"ImageMagick BlobStream Forward-Seek Under-Allocation
+Customer Action Required: Yes
+Release Notes | Security Update | 1:7.1.2.32-6.azl4",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-57807
+CVE-2025-46819,Redis is vulnerable to DoS via specially crafted LUA scripts,Denial of service,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"Redis is vulnerable to DoS via specially crafted LUA scripts
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 8.0.6-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-46819
+CVE-2025-53801,Microsoft DWM Core Library Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Microsoft DWM Core Library Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5065428 | Security Update | Yes | 10.0.17763.7792",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-53801
+CVE-2025-59259,Windows Local Session Manager (LSM) Denial of Service Vulnerability,Denial of service,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Local Session Manager (LSM) Denial of Service Vulnerability
+Customer Action Required: Yes
+5066586 | Security Update | Yes | 10.0.17763.7919",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59259
+CVE-2025-43857,net-imap rubygem vulnerable to possible DoS by memory exhaustion,Denial of service,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"net-imap rubygem vulnerable to possible DoS by memory exhaustion
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-43857
+CVE-2025-21378,Windows CSC Service Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows CSC Service Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5050008 | Security Update | Yes | 10.0.17763.6775",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21378
+CVE-2025-26627,Azure Arc Installer Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Conditional,Replace the previous Group Policy Object using updated scripts and apply the new Group Policy Object.,"Unassign and delete the previous Group Policy Object from the Group Policy Management Console (GPMC).
+Customer Action Required: Yes
+What's new | Security Update | Maybe | 1.0.10
+Azure Arc Installer Elevation of Privilege Vulnerability",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26627
+CVE-2025-38074,vhost-scsi: protect vq->log_used with vq->mutex,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"vhost-scsi: protect vq->log_used with vq->mutex
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38074
+CVE-2025-47968,Microsoft AutoUpdate (MAU) Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Conditional,Apply the applicable security updates listed in the advisory.,"Microsoft AutoUpdate (MAU) Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+MAU | Security Update | Maybe | 4.79",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-47968
+CVE-2025-11931,Integer Underflow Leads to Out-of-Bounds Access in XChaCha20-Poly1305 Decrypt,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"Integer Underflow Leads to Out-of-Bounds Access in XChaCha20-Poly1305 Decrypt
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-11931
+CVE-2025-38038,cpufreq: amd-pstate: Remove unnecessary driver_lock in set_boost,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"cpufreq: amd-pstate: Remove unnecessary driver_lock in set_boost
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38038
+CVE-2025-38060,bpf: copy_verifier_state() should copy 'loop_entry' field,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"bpf: copy_verifier_state() should copy 'loop_entry' field
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38060
+CVE-2025-49733,Win32k Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Win32k Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5062557 | Security Update | Yes | 10.0.17763.7558",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-49733
+CVE-2025-32701,Windows Common Log File System Driver Elevation of Privilege Vulnerability,Privilege elevation,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Common Log File System Driver Elevation of Privilege Vulnerability
+Customer Action Required: Yes
+5058392 | Security Update | Yes | 10.0.17763.7314",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32701
+CVE-2025-26664,Windows Routing and Remote Access Service (RRAS) Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Routing and Remote Access Service (RRAS) Information Disclosure Vulnerability
+Customer Action Required: Yes
+5055519 | Security Update | Yes | 10.0.17763.7136",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26664
+CVE-2025-21690,scsi: storvsc: Ratelimit warning logs to prevent VM denial of service,Denial of service,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"scsi: storvsc: Ratelimit warning logs to prevent VM denial of service
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 5.15.180.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21690
+CVE-2025-26651,Windows Local Session Manager (LSM) Denial of Service Vulnerability,Denial of service,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Local Session Manager (LSM) Denial of Service Vulnerability
+Customer Action Required: Yes
+5055526 | Security Update | Yes | 10.0.20348.3453",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-26651
+CVE-2025-21390,Microsoft Excel Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,Mixed,Apply all updates offered for the installed software.,"Customers should apply all updates offered for the software installed on their systems.
+Customer Action Required: Yes
+5002679 | Security Update | Maybe | 16.0.10416.20058
+Click to Run | Security Update | No | https://aka.ms/OfficeSecurityReleases",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21390
+CVE-2025-59248,Microsoft Exchange Server Spoofing Vulnerability,Other,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Microsoft Exchange Server Spoofing Vulnerability
+Customer Action Required: Yes
+5066366 | Security Update | Yes | 15.02.2562.029",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59248
+CVE-2025-38575,ksmbd: use aead_request_free to match aead_request_alloc,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"ksmbd: use aead_request_free to match aead_request_alloc
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.92.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38575
+CVE-2025-13837,Out-of-memory when loading Plist,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"Out-of-memory when loading Plist
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 3.12.9-7",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13837
+CVE-2025-31498,c-ares has a use-after-free in read_answers(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"c-ares has a use-after-free in read_answers()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 3.1.9-4",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-31498
+CVE-2025-55683,Windows Kernel Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Kernel Information Disclosure Vulnerability
+Customer Action Required: Yes
+5066586 | Security Update | Yes | 10.0.17763.7919",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-55683
+CVE-2025-38319,drm/amd/pp: Fix potential NULL pointer dereference in atomctrl_initialize_mc_reg_table,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"drm/amd/pp: Fix potential NULL pointer dereference in atomctrl_initialize_mc_reg_table
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38319
+CVE-2025-66418,urllib3 allows an unbounded number of links in the decompression chain,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"urllib3 allows an unbounded number of links in the decompression chain
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 1.26.19-3",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-66418
+CVE-2025-31049,WordPress Dash <= 1.3 - PHP Object Injection Vulnerability,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"WordPress Dash <= 1.3 - PHP Object Injection Vulnerability
+Customer Action Required: Yes
+Release Notes | Security Update | ",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-31049
+CVE-2025-38081,spi-rockchip: Fix register out of bounds access,Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"spi-rockchip: Fix register out of bounds access
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.96.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38081
+CVE-2025-59234,Microsoft Office Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,Mixed,Apply the applicable security updates listed in the advisory.,"Microsoft Office Remote Code Execution Vulnerability
+Customer Action Required: Yes
+5002792 | Security Update | Maybe | 16.0.5522.1000
+Click to Run | Security Update | No | https://aka.ms/OfficeSecurityReleases",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-59234
+CVE-2025-40192,"Revert ""ipmi: fix msg stack when IPMI is disconnected""",Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"Revert ""ipmi: fix msg stack when IPMI is disconnected""
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.117.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40192
+CVE-2025-39810,bnxt_en: Fix memory corruption when FW resources change during ifdown,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"bnxt_en: Fix memory corruption when FW resources change during ifdown
+Customer Action Required: Yes
+Release Notes | Security Update | ",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39810
+CVE-2025-38478,comedi: Fix initialization of data for instructions that write to subdevice,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"comedi: Fix initialization of data for instructions that write to subdevice
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38478
+CVE-2025-48002,Windows Hyper-V Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows Hyper-V Information Disclosure Vulnerability
+Customer Action Required: Yes
+5062553 | Security Update | Yes | 10.0.26100.4652",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-48002
+CVE-2025-40064,smc: Fix use-after-free in __pnet_find_base_ndev().,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"smc: Fix use-after-free in __pnet_find_base_ndev().
+Customer Action Required: Yes
+Release Notes | Security Update | 6.6.157.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40064
+CVE-2025-40097,ALSA: hda: Fix missing pointer check in hda_component_manager_init function,Unknown,Unknown,Unknown,Yes,Unknown,No specific corrective action documented in supplied text.,"ALSA: hda: Fix missing pointer check in hda_component_manager_init function
+Customer Action Required: Yes",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40097
+CVE-2025-40194,cpufreq: intel_pstate: Fix object lifecycle issue in update_qos_request(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"cpufreq: intel_pstate: Fix object lifecycle issue in update_qos_request()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.117.1-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-40194
+CVE-2025-21342,Microsoft Edge (Chromium-based) Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,No,Apply the documented Microsoft Edge security update.,"Microsoft Edge (Chromium-based) Remote Code Execution Vulnerability
+Customer Action Required: Yes
+Release Notes | Security Update | No | 133.0.3065.51",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-21342
+CVE-2025-22870,HTTP Proxy bypass using IPv6 Zone IDs in golang.org/x/net,Other,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"HTTP Proxy bypass using IPv6 Zone IDs in golang.org/x/net
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 2.6.1-22",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-22870
+CVE-2025-33071,Windows KDC Proxy Service (KPSSVC) Remote Code Execution Vulnerability,Code execution,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Windows KDC Proxy Service (KPSSVC) Remote Code Execution Vulnerability
+Customer Action Required: Yes
+5060531 | Security Update | Yes | 10.0.17763.7434",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33071
+CVE-2025-39718,vsock/virtio: Validate length in packet header before skb_put(),Unknown,Unknown,Unknown,Yes,No,Apply the applicable security updates listed in the advisory.,"vsock/virtio: Validate length in packet header before skb_put()
+Customer Action Required: Yes
+CBL-Mariner Releases | Security Update | No | 6.6.104.2-1",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39718
+CVE-2025-33051,Microsoft Exchange Server Information Disclosure Vulnerability,Information disclosure,Unknown,Unknown,Yes,Yes,Apply the applicable security updates listed in the advisory.,"Microsoft Exchange Server Information Disclosure Vulnerability
+Customer Action Required: Yes
+5063222 | Security Update | Yes | 15.02.1544.033",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33051
+CVE-2025-39789,crypto: x86/aegis - Add missing error checks,Unknown,Unknown,Unknown,Yes,Unknown,Apply the applicable security updates listed in the advisory.,"crypto: x86/aegis - Add missing error checks
+Customer Action Required: Yes
+Release Notes | Security Update | ",Extracted,https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-39789

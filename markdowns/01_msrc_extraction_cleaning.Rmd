@@ -1,0 +1,1007 @@
+
+---
+title: "MSRC Data Acquisition and Structured Extraction"
+author: "Savannah Grubbs"
+date: "2026-12-01"
+output: html_document
+---
+
+# Project Overview
+
+This file acquires Microsoft security vulnerability
+advisories and uses a large language model (LLM) to
+extract structured information from narrative text.
+
+This data supplements NVD severity scores, CISA known
+exploitation evidence, and EPSS predicted exploitation
+probabilities.
+
+# Data Source
+
+Source: Microsoft Security Response Center (MSRC)
+
+Website: https://msrc.microsoft.com/update-guide/en-us/
+
+Acquisition Method: Structured extraction from
+unstructured data using an LLM.
+
+Purpose: Identify additional vulnerability context,
+mitigation guidance, workarounds, and remediation
+recommendations.
+
+# 1. Load Required Packages
+
+```{r setup, message=FALSE, warning=FALSE}
+library(httr)
+library(jsonlite)
+library(dplyr)
+library(readr)
+library(rprojroot)
+```
+
+
+# 2. Test MSRC Data Connection
+
+Retrieve Microsoft security advisories for January
+2025 to inspect the available vulnerability information.
+
+```{r test_msrc_connection}
+msrc_url <- paste0(
+  "https://api.msrc.microsoft.com/cvrf/v3.0/",
+  "cvrf/2025-Jan"
+)
+
+msrc_response <- GET(
+  msrc_url,
+  accept_json()
+)
+
+stop_for_status(msrc_response)
+
+msrc_json <- fromJSON(
+  content(
+    msrc_response,
+    as = "text",
+    encoding = "UTF-8"
+  ),
+  simplifyVector = FALSE
+)
+
+status_code(msrc_response)
+
+names(msrc_json)
+```
+
+
+# 3. Inspect Microsoft Vulnerability Data
+
+Examine the number of vulnerabilities, available fields,
+and narrative advisory content to identify suitable
+information for structured LLM extraction.
+
+```{r inspect_msrc_data}
+msrc_vulnerabilities <- msrc_json$Vulnerability
+
+length(msrc_vulnerabilities)
+
+first_vulnerability <- msrc_vulnerabilities[[1]]
+
+names(first_vulnerability)
+
+first_vulnerability$CVE
+
+first_vulnerability$Title
+
+first_vulnerability$Notes
+```
+
+
+# 4. Inspect Narrative Advisory Content
+
+Examine vulnerability notes, threat information,
+and remediation guidance to identify meaningful
+variables for structured LLM extraction.
+
+```{r inspect_narrative_content}
+first_vulnerability$Remediations
+
+first_vulnerability$Threats
+
+second_vulnerability <- msrc_vulnerabilities[[2]]
+
+second_vulnerability$CVE
+
+second_vulnerability$Title
+
+second_vulnerability$Notes
+
+second_vulnerability$Remediations
+```
+
+
+# 5. Acquire 2025 Microsoft Security Advisories
+
+Retrieve all twelve monthly security advisory documents
+for 2025 using Microsoft's CVRF API.
+
+```{r acquire_msrc_2025}
+msrc_months <- paste0("2025-", month.abb)
+
+get_msrc_data <- function(month) {
+
+  url <- paste0(
+    "https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/",
+    month
+  )
+
+  response <- RETRY(
+    "GET",
+    url,
+    accept_json(),
+    times = 3
+  )
+
+  stop_for_status(response)
+
+  document <- fromJSON(
+    content(
+      response,
+      as = "text",
+      encoding = "UTF-8"
+    ),
+    simplifyVector = FALSE
+  )
+
+  message(
+    month, ": ",
+    length(document$Vulnerability),
+    " vulnerability records retrieved"
+  )
+
+  return(document)
+}
+
+msrc_documents <- lapply(
+  msrc_months,
+  get_msrc_data
+)
+
+names(msrc_documents) <- msrc_months
+
+length(msrc_documents)
+```
+
+
+# 6. Inspect Monthly Advisory Coverage
+
+Count vulnerability records within each monthly
+Microsoft security advisory document.
+
+```{r monthly_coverage}
+msrc_monthly_summary <- tibble(
+  advisory_month = names(msrc_documents),
+
+  vulnerability_records = sapply(
+    msrc_documents,
+    function(document) {
+      length(document$Vulnerability)
+    }
+  )
+)
+
+msrc_monthly_summary
+
+sum(msrc_monthly_summary$vulnerability_records)
+```
+
+
+# 7. Save Raw Microsoft Advisory Data
+
+Preserve the original monthly advisory documents
+for reproducibility and validation.
+
+```{r save_msrc_raw}
+project_root <- rprojroot::find_root(
+  rprojroot::is_git_root
+)
+
+raw_dir <- file.path(project_root, "data", "raw")
+
+processed_dir <- file.path(
+  project_root, "data", "processed"
+)
+
+saveRDS(
+  msrc_documents,
+  file.path(raw_dir, "msrc_raw_2025.rds")
+)
+
+write_csv(
+  msrc_monthly_summary,
+  file.path(processed_dir, "msrc_monthly_summary.csv")
+)
+```
+
+
+# 8. Identify Unique Microsoft Vulnerabilities
+
+Combine vulnerability records across all monthly
+documents and examine duplicate CVE identifiers.
+
+```{r identify_unique_vulnerabilities}
+msrc_all_vulnerabilities <- bind_rows(
+  lapply(names(msrc_documents), function(month) {
+
+    vulnerabilities <-
+      msrc_documents[[month]]$Vulnerability
+
+    tibble(
+      advisory_month = month,
+
+      cve_id = vapply(
+        vulnerabilities,
+        function(v) {
+          if (is.null(v$CVE)) {
+            NA_character_
+          } else {
+            v$CVE
+          }
+        },
+        character(1)
+      ),
+
+      vulnerability_record = vulnerabilities
+    )
+  })
+)
+
+msrc_all_vulnerabilities <-
+  msrc_all_vulnerabilities %>%
+  mutate(
+    cve_id = toupper(trimws(cve_id))
+  )
+
+msrc_coverage <- msrc_all_vulnerabilities %>%
+  summarise(
+    total_records = n(),
+
+    unique_cves = n_distinct(
+      cve_id,
+      na.rm = TRUE
+    ),
+
+    duplicate_records = sum(
+      duplicated(cve_id) & !is.na(cve_id)
+    ),
+
+    missing_identifiers = sum(
+      is.na(cve_id) | cve_id == ""
+    )
+  )
+
+print(msrc_coverage, width = Inf)
+```
+
+
+# 9. Examine Duplicate Vulnerabilities
+
+Identify CVE identifiers that appear in multiple
+Microsoft advisory documents before determining
+how repeated records should be handled.
+
+```{r inspect_duplicates}
+msrc_duplicates <- msrc_all_vulnerabilities %>%
+  group_by(cve_id) %>%
+  filter(n() > 1) %>%
+  ungroup() %>%
+  select(cve_id, advisory_month) %>%
+  arrange(cve_id, advisory_month)
+
+print(msrc_duplicates, n = Inf)
+```
+
+
+# 10. Prepare Narrative Text for LLM Extraction
+
+Extract vulnerability titles and narrative notes
+from the original Microsoft advisory records.
+
+```{r prepare_narrative_text}
+extract_notes <- function(vulnerability) {
+
+  notes <- vapply(
+    vulnerability$Notes,
+    function(note) {
+
+      if (is.null(note$Value)) {
+        return("")
+      }
+
+      paste(note$Title, note$Value, sep = ": ")
+    },
+    character(1)
+  )
+
+  paste(notes[nzchar(notes)], collapse = "\n")
+}
+
+msrc_narrative <- msrc_all_vulnerabilities %>%
+  mutate(
+    msrc_title = vapply(
+      vulnerability_record,
+      function(v) {
+        if (is.null(v$Title$Value)) {
+          NA_character_
+        } else {
+          v$Title$Value
+        }
+      },
+      character(1)
+    ),
+
+    narrative_text = vapply(
+      vulnerability_record,
+      extract_notes,
+      character(1)
+    ),
+
+    narrative_text = gsub(
+      "<[^>]+>", " ", narrative_text
+    ),
+
+    narrative_text = trimws(narrative_text)
+  ) %>%
+  select(
+    cve_id,
+    advisory_month,
+    msrc_title,
+    narrative_text
+  )
+
+dim(msrc_narrative)
+
+sum(nchar(msrc_narrative$narrative_text) > 0)
+
+print(head(msrc_narrative, 3), width = Inf)
+
+cat(msrc_narrative$narrative_text[1])
+```
+
+
+# 11. Consolidate Duplicate Vulnerabilities
+
+Combine narrative information for repeated CVE
+identifiers while preserving distinct advisory text.
+This ensures one observation per vulnerability.
+
+```{r consolidate_duplicates}
+msrc_unique <- msrc_narrative %>%
+  group_by(cve_id) %>%
+  summarise(
+    advisory_months = paste(
+      unique(advisory_month),
+      collapse = "; "
+    ),
+
+    msrc_title = paste(
+      unique(na.omit(msrc_title)),
+      collapse = "; "
+    ),
+
+    narrative_text = paste(
+      unique(narrative_text),
+      collapse = "\n\n"
+    ),
+
+    advisory_count = n(),
+
+    .groups = "drop"
+  ) %>%
+  mutate(
+    msrc_source_url = paste0(
+      "https://msrc.microsoft.com/update-guide/vulnerability/",
+      cve_id
+    )
+  )
+
+dim(msrc_unique)
+
+sum(duplicated(msrc_unique$cve_id))
+
+head(msrc_unique)
+```
+
+
+# 12. Prepare Remediation Information
+
+Extract available remediation descriptions,
+update information, and restart requirements
+from the original Microsoft advisory records.
+
+```{r prepare_remediation}
+extract_remediation <- function(vulnerability) {
+
+  text <- vapply(
+    vulnerability$Remediations,
+    function(r) {
+
+      values <- c(
+        r$Description$Value,
+        r$SubType,
+        r$RestartRequired$Value,
+        r$FixedBuild
+      )
+
+      paste(values, collapse = " | ")
+    },
+    character(1)
+  )
+
+  paste(unique(text[nzchar(text)]),
+        collapse = "\n")
+}
+
+msrc_remediation <- msrc_all_vulnerabilities %>%
+  mutate(
+    remediation_text = vapply(
+      vulnerability_record,
+      extract_remediation,
+      character(1)
+    )
+  ) %>%
+  group_by(cve_id) %>%
+  summarise(
+    remediation_text = paste(
+      unique(remediation_text),
+      collapse = "\n"
+    ),
+    .groups = "drop"
+  )
+
+msrc_extraction_input <- msrc_unique %>%
+  left_join(
+    msrc_remediation,
+    by = "cve_id"
+  )
+
+dim(msrc_extraction_input)
+
+sum(nzchar(
+  msrc_extraction_input$remediation_text
+))
+
+head(msrc_extraction_input)
+```
+
+
+# 13. Export Prepared Narrative Data
+
+Save the consolidated vulnerability titles,
+narrative advisory text, and remediation information
+for structured LLM extraction.
+
+```{r export_extraction_input}
+write_csv(
+  msrc_extraction_input,
+  file.path(
+    processed_dir,
+    "msrc_extraction_input.csv"
+  )
+)
+
+write_csv(
+  msrc_coverage,
+  file.path(
+    processed_dir,
+    "msrc_coverage_summary.csv"
+  )
+)
+
+write_csv(
+  msrc_duplicates,
+  file.path(
+    processed_dir,
+    "msrc_duplicates.csv"
+  )
+)
+```
+
+
+# 14. Examine Potential Extraction Population
+
+Count vulnerabilities by CVE identifier year.
+Identifier year is used for preliminary exploration,
+not as a substitute for the NVD publication date.
+
+```{r examine_extraction_population}
+msrc_year_summary <- msrc_extraction_input %>%
+  mutate(
+    cve_year = as.integer(
+      substr(cve_id, 5, 8)
+    )
+  ) %>%
+  count(cve_year, name = "vulnerabilities") %>%
+  arrange(desc(cve_year))
+
+print(msrc_year_summary, n = Inf)
+
+msrc_2025_candidates <- msrc_extraction_input %>%
+  filter(substr(cve_id, 5, 8) == "2025")
+
+nrow(msrc_2025_candidates)
+```
+
+
+# 15. LLM Structured Extraction Methodology
+
+ChatGPT is used to convert narrative Microsoft security
+advisory information into standardized variables that
+support cybersecurity risk management analysis.
+
+The extraction focuses on security impacts, mitigation
+availability, workaround availability, customer action,
+restart requirements, and remediation guidance.
+
+Extraction Rules:
+
+1. Use only the supplied Microsoft advisory content.
+2. Do not invent missing information.
+3. Classify undocumented information as Unknown.
+4. Preserve the original CVE identifier.
+5. Provide supporting evidence for extracted information.
+6. Distinguish security updates from alternative
+   mitigations and workarounds.
+7. Identify conflicting or conditional restart requirements.
+8. Return results in a consistent structured format.
+9. Validate extracted results against the original text.
+
+
+# 16. Select Pilot Extraction Sample
+
+Select a reproducible random sample of 50 vulnerabilities
+with CVE identifiers assigned in 2025.
+
+This sample is used to evaluate the structured extraction
+method before expanding the analysis.
+
+```{r select_llm_sample}
+set.seed(401)
+
+msrc_llm_sample <- msrc_2025_candidates %>%
+  arrange(cve_id) %>%
+  slice_sample(n = 50)
+
+write_csv(
+  msrc_llm_sample,
+  file.path(
+    processed_dir,
+    "msrc_llm_sample.csv"
+  )
+)
+
+dim(msrc_llm_sample)
+```
+
+
+# 17. Import LLM Structured Extraction Results
+
+Import the structured extraction results generated
+using ChatGPT from the reproducible sample of 50
+Microsoft vulnerability advisories.
+
+```{r import_llm_results}
+msrc_llm_raw <- read_csv(
+  file.path(
+    processed_dir,
+    "msrc_llm_extracted.csv"
+  ),
+  show_col_types = FALSE
+)
+
+dim(msrc_llm_raw)
+
+names(msrc_llm_raw)
+
+str(msrc_llm_raw)
+
+head(msrc_llm_raw)
+```
+
+
+# 18. Clean LLM Extraction Results
+
+Standardize CVE identifiers, remove unnecessary
+whitespace, and retain consistent categorical values.
+
+Unknown values are preserved because missing advisory
+information should not be interpreted as evidence
+that a mitigation or workaround does not exist.
+
+```{r clean_llm_results}
+msrc_llm_clean <- msrc_llm_raw %>%
+  mutate(
+    across(where(is.character), trimws),
+    cve_id = toupper(cve_id)
+  )
+
+dim(msrc_llm_clean)
+
+str(msrc_llm_clean)
+
+head(msrc_llm_clean)
+```
+
+
+# 19. Validate LLM Extraction Results
+
+Validate identifier completeness, duplicate records,
+sample coverage, and categorical classifications.
+
+```{r validate_llm_results}
+valid_response <- c("Yes", "No", "Unknown")
+
+valid_restart <- c(
+  "Yes", "No", "Conditional", "Mixed", "Unknown"
+)
+
+valid_impact <- c(
+  "Code execution",
+  "Privilege elevation",
+  "Denial of service",
+  "Information disclosure",
+  "Other",
+  "Unknown"
+)
+
+msrc_llm_validation <- tibble(
+  validation_check = c(
+    "Missing CVE identifiers",
+    "Duplicate CVE identifiers",
+    "Unexpected CVE identifiers",
+    "Missing sampled vulnerabilities",
+    "Invalid impact classifications",
+    "Invalid mitigation classifications",
+    "Invalid workaround classifications",
+    "Invalid customer action classifications",
+    "Invalid restart classifications",
+    "Missing supporting evidence",
+    "Invalid extraction status"
+  ),
+
+  violations = c(
+    sum(is.na(msrc_llm_clean$cve_id) |
+          msrc_llm_clean$cve_id == ""),
+
+    sum(duplicated(msrc_llm_clean$cve_id)),
+
+    sum(!msrc_llm_clean$cve_id %in%
+          msrc_llm_sample$cve_id),
+
+    sum(!msrc_llm_sample$cve_id %in%
+          msrc_llm_clean$cve_id),
+
+    sum(!msrc_llm_clean$msrc_impact_type %in%
+          valid_impact),
+
+    sum(!msrc_llm_clean$msrc_mitigation_available %in%
+          valid_response),
+
+    sum(!msrc_llm_clean$msrc_workaround_available %in%
+          valid_response),
+
+    sum(!msrc_llm_clean$msrc_customer_action_required %in%
+          valid_response),
+
+    sum(!msrc_llm_clean$msrc_restart_required %in%
+          valid_restart),
+
+    sum(is.na(msrc_llm_clean$msrc_evidence) |
+          msrc_llm_clean$msrc_evidence == ""),
+
+    sum(!msrc_llm_clean$msrc_extraction_status %in%
+          "Extracted")
+  )
+) %>%
+  mutate(
+    status = ifelse(violations == 0, "Pass", "Review")
+  )
+
+print(msrc_llm_validation, n = Inf, width = Inf)
+```
+
+
+# 20. Descriptive Statistics for LLM Extraction
+
+Examine the distribution of security impacts,
+restart requirements, mitigation availability,
+and customer action requirements.
+
+```{r llm_descriptive_statistics}
+msrc_llm_clean %>%
+  count(msrc_impact_type, sort = TRUE)
+
+msrc_llm_clean %>%
+  count(msrc_restart_required, sort = TRUE)
+
+msrc_llm_clean %>%
+  count(msrc_mitigation_available, sort = TRUE)
+
+msrc_llm_clean %>%
+  count(msrc_workaround_available, sort = TRUE)
+
+msrc_llm_clean %>%
+  count(msrc_customer_action_required, sort = TRUE)
+```
+
+
+# 21. Validate Extraction Against Original Source Text
+
+Compare the LLM extraction results with the original
+Microsoft advisory titles, narrative content, and
+remediation information.
+
+```{r validate_source_accuracy}
+msrc_accuracy_review <- msrc_llm_clean %>%
+  left_join(
+    msrc_llm_sample %>%
+      select(
+        cve_id,
+        original_title = msrc_title,
+        narrative_text,
+        remediation_text,
+        original_source_url = msrc_source_url
+      ),
+    by = "cve_id"
+  ) %>%
+  mutate(
+    title_matches = msrc_title == original_title,
+
+    source_matches = msrc_source_url ==
+      original_source_url,
+
+    original_text_available =
+      !is.na(narrative_text) &
+      nzchar(narrative_text)
+  )
+
+msrc_accuracy_summary <- msrc_accuracy_review %>%
+  summarise(
+    total_reviewed = n(),
+
+    matching_titles = sum(
+      title_matches, na.rm = TRUE
+    ),
+
+    matching_source_urls = sum(
+      source_matches, na.rm = TRUE
+    ),
+
+    original_text_available = sum(
+      original_text_available
+    )
+  )
+
+print(msrc_accuracy_summary, width = Inf)
+```
+
+
+# 22. Export Extraction Accuracy Review
+
+Preserve the original advisory text alongside the
+LLM classifications to support manual verification.
+
+```{r export_accuracy_review}
+write_csv(
+  msrc_accuracy_review,
+  file.path(
+    processed_dir,
+    "msrc_accuracy_review.csv"
+  )
+)
+
+write_csv(
+  msrc_accuracy_summary,
+  file.path(
+    processed_dir,
+    "msrc_accuracy_summary.csv"
+  )
+)
+```
+
+
+# 23. Review and Refine LLM Classifications
+
+Review extracted classifications against the original
+Microsoft advisory text. Five restart classifications
+are revised to Unknown because some applicable updates
+do not explicitly document restart requirements.
+
+```{r refine_llm_classifications}
+restart_review_ids <- c(
+  "CVE-2025-39797",
+  "CVE-2025-46819",
+  "CVE-2025-13837",
+  "CVE-2025-66418",
+  "CVE-2025-38081"
+)
+
+msrc_llm_final <- msrc_llm_clean %>%
+  mutate(
+    msrc_review_note = ifelse(
+      cve_id %in% restart_review_ids,
+      "Restart information incomplete; revised to Unknown.",
+      "No revision identified during LLM source review."
+    ),
+
+    msrc_restart_required = ifelse(
+      cve_id %in% restart_review_ids,
+      "Unknown",
+      msrc_restart_required
+    )
+  )
+
+msrc_llm_final %>%
+  count(msrc_restart_required, sort = TRUE)
+```
+
+
+# 24. Prepare Final Microsoft Dataset
+
+Retain all acquired Microsoft vulnerabilities and
+incorporate the reviewed LLM extraction results.
+
+Distinguish vulnerabilities processed by the LLM
+from those that were not selected for extraction.
+
+```{r prepare_final_msrc}
+msrc_final <- msrc_extraction_input %>%
+  left_join(
+    msrc_llm_final %>%
+      select(
+        -msrc_title,
+        -msrc_source_url
+      ),
+    by = "cve_id"
+  ) %>%
+  mutate(
+    msrc_extraction_status = coalesce(
+      msrc_extraction_status,
+      "Not processed"
+    )
+  )
+
+dim(msrc_final)
+
+sum(duplicated(msrc_final$cve_id))
+
+msrc_final %>%
+  count(msrc_extraction_status)
+```
+
+
+# 25. Final Microsoft Dataset Validation
+
+Validate the consolidated Microsoft dataset before
+exporting it for integration with NVD, CISA, and EPSS.
+
+```{r final_msrc_validation}
+msrc_validation <- tibble(
+  validation_check = c(
+    "Missing CVE identifiers",
+    "Duplicate CVE identifiers",
+    "Unexpected row count",
+    "Incorrect extracted record count",
+    "Incorrect unprocessed record count",
+    "Invalid extraction status",
+    "Invalid final restart classifications",
+    "Missing source URLs"
+  ),
+
+  violations = c(
+    sum(is.na(msrc_final$cve_id) |
+          msrc_final$cve_id == ""),
+
+    sum(duplicated(msrc_final$cve_id)),
+
+    abs(nrow(msrc_final) -
+          nrow(msrc_unique)),
+
+    abs(sum(msrc_final$msrc_extraction_status ==
+              "Extracted") - 50),
+
+    abs(sum(msrc_final$msrc_extraction_status ==
+              "Not processed") -
+          (nrow(msrc_unique) - 50)),
+
+    sum(!msrc_final$msrc_extraction_status %in%
+          c("Extracted", "Not processed")),
+
+    sum(!msrc_llm_final$msrc_restart_required %in%
+          valid_restart),
+
+    sum(is.na(msrc_final$msrc_source_url) |
+          msrc_final$msrc_source_url == "")
+  )
+) %>%
+  mutate(
+    status = ifelse(violations == 0, "Pass", "Review")
+  )
+
+print(msrc_validation, n = Inf, width = Inf)
+```
+
+
+# 26. Export Final Microsoft Deliverables
+
+Save the final consolidated dataset, reviewed LLM
+extraction results, and validation tables for
+integration and reproducibility.
+
+```{r export_final_msrc}
+stopifnot(all(msrc_validation$violations == 0))
+
+write_csv(
+  msrc_final,
+  file.path(processed_dir, "msrc_clean.csv")
+)
+
+write_csv(
+  msrc_llm_final,
+  file.path(processed_dir, "msrc_llm_final.csv")
+)
+
+write_csv(
+  msrc_validation,
+  file.path(processed_dir, "msrc_validation.csv")
+)
+
+write_csv(
+  msrc_llm_validation,
+  file.path(processed_dir, "msrc_llm_validation.csv")
+)
+
+msrc_final_summary <- msrc_final %>%
+  count(msrc_extraction_status) %>%
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+write_csv(
+  msrc_final_summary,
+  file.path(processed_dir, "msrc_summary.csv")
+)
+
+print(msrc_final_summary)
+```
+
+
+# 27. Findings and Limitations
+
+The Microsoft Security Response Center acquisition
+produced 4,138 advisory records across twelve monthly
+documents, representing 4,127 unique vulnerabilities.
+
+A reproducible random sample of 50 vulnerabilities
+with identifiers assigned in 2025 was selected for
+structured extraction using ChatGPT.
+
+The extracted information provides supplemental
+context regarding security impacts, customer action,
+remediation guidance, and restart requirements.
+
+The LLM extraction was limited to the selected sample.
+Unprocessed vulnerabilities retain missing extraction
+values rather than being assigned unsupported
+classifications.
+
+Structural validation and an LLM assisted source review
+were performed. Five restart classifications were
+revised to Unknown because the available information
+was incomplete. Independent human verification remains
+necessary to establish extraction accuracy.
+
+The Microsoft dataset must be matched against NVD
+publication dates before determining its coverage
+within the final research population.
+
+Microsoft advisory information supplements the
+primary vulnerability prioritization analysis rather
+than replacing CVSS, EPSS, or CISA exploitation evidence.

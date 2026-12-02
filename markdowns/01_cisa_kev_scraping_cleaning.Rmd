@@ -1,0 +1,176 @@
+---
+title: "CISA KEV scraping and cleaning"
+author: "Megan Watson"
+date: "2026-12-01"
+output: html_document
+---
+# part 1: scrape the data
+# load packages
+```{r}
+library(rvest); library(dplyr); library(stringr); library(readr)
+library(lubridate); library(tidyr); library(purrr)
+
+options(HTTPUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ISA401 student project")
+```
+
+# check for scraping
+```{r}
+robots <- readLines("https://www.cisa.gov/robots.txt")
+robots[str_detect(robots, "Disallow")]
+```
+
+# download first page
+```{r}
+base_url <- "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+page <- read_html(url(base_url), encoding = "UTF-8")
+page
+```
+
+# find the selector
+```{r}
+entries <- page |> html_elements(".c-view__row")
+length(entries)
+cat(html_text2(entries[1]))
+```
+
+# count the pages
+```{r}
+total <- page |> html_text2() |> str_match("Showing.*?of\\s*([\\d,]+)")
+total <- as.integer(str_remove_all(total[, 2], ","))
+n_pages <- ceiling(total / 20)
+total; n_pages
+```
+
+# read one entry
+```{r}
+parse_entry <- function(entry) {
+  txt   <- html_text2(entry)
+  lines <- str_squish(str_split_1(txt, "\n"))
+  lines <- lines[lines != ""]
+  cve_line   <- which(str_detect(lines, "^CVE-\\d{4}-\\d+$"))[1]
+  label_line <- which(str_detect(lines, "^(Related CWE|Known To Be Used)"))[1]
+  tibble(
+    cve_id         = lines[cve_line],
+    vendor_product = str_subset(lines, " \\| ")[1],
+    name_desc      = paste(lines[(cve_line + 1):(label_line - 1)], collapse = ": "),
+    cwe            = str_match(txt, "Related CWE:?[ \\t]*([^\\n]*)")[, 2],
+    ransomware     = str_match(txt, "Ransomware Campaigns\\?\\s*(Known|Unknown)")[, 2],
+    action         = str_match(txt, "Action:\\s*([^\\n]*)")[, 2],
+    date_added     = str_match(txt, "Date Added:\\s*(\\d{4}-\\d{2}-\\d{2})")[, 2],
+    due_date       = str_match(txt, "Due Date:\\s*(\\d{4}-\\d{2}-\\d{2})")[, 2]
+  )
+}
+parse_entry(entries[1])
+```
+
+# scrape every page
+```{r}
+scrape_page <- function(n) {
+  Sys.sleep(2)
+  read_html(url(paste0(base_url, "?page=", n)), encoding = "UTF-8") |>
+    html_elements(".c-view__row") |> map(parse_entry) |> list_rbind()
+}
+kev_raw <- map(0:(n_pages - 1), scrape_page, .progress = TRUE) |> list_rbind()
+nrow(kev_raw)
+```
+```{r}
+official <- read_csv(url("https://www.cisa.gov/sites/default/files/csv/known_exploited_vulnerabilities.csv"))
+nrow(official)
+missing <- anti_join(official, kev_raw, by = c("cveID" = "cve_id"))
+nrow(missing)
+missing |> select(cveID, vendorProject, dateAdded)
+```
+# add CVEs site skipped
+```{r}
+extra <- missing |>
+  transmute(
+    cve_id         = cveID,
+    vendor_product = paste(vendorProject, product, sep = " | "),
+    name_desc      = paste(vulnerabilityName, shortDescription, sep = ": "),
+    cwe            = cwes,
+    ransomware     = knownRansomwareCampaignUse,
+    action         = requiredAction,
+    date_added     = as.character(dateAdded),
+    due_date       = as.character(dueDate)
+  )
+nrow(extra)
+kev_raw <- kev_raw |> mutate(source = "scraped") |>
+  bind_rows(extra |> mutate(source = "official_csv")) |>
+  distinct(cve_id, .keep_all = TRUE)
+nrow(kev_raw)
+count(kev_raw, source)
+```
+
+
+
+# save the data
+```{r}
+write_csv(kev_raw, "../data/raw/cisa_kev_raw.csv")
+```
+
+
+# part 2: clean and validate
+# clean the data
+```{r}
+kev <- kev_raw |>
+  mutate(across(everything(), str_squish)) |>
+  separate_wider_delim(vendor_product, delim = " | ", names = c("vendor", "product"),
+                       too_many = "merge", too_few = "align_start") |>
+  mutate(
+    vulnerability_name = str_extract(name_desc, "^.*?(?=: )"),
+    description        = str_remove(name_desc, "^.*?: "),
+    cve_id             = str_to_upper(cve_id),
+    date_added         = ymd(date_added),
+    due_date           = ymd(due_date),
+    remediation_days   = as.integer(due_date - date_added),
+    known_ransomware   = ransomware == "Known",
+    cwe                = na_if(cwe, ""),
+    primary_cwe        = str_extract(cwe, "CWE-\\d+"),
+    cve_year           = as.integer(str_sub(cve_id, 5, 8)),
+    year_added         = year(date_added),
+    in_kev             = TRUE
+  ) |>
+  select(-name_desc) |>
+  distinct(cve_id, .keep_all = TRUE)
+glimpse(kev)
+```
+# check vendor spellings
+```{r}
+kev |> mutate(key = str_to_lower(vendor)) |>
+  group_by(key) |> filter(n_distinct(vendor) > 1) |> distinct(vendor)
+```
+
+# validation table
+```{r}
+validation <- tibble(
+  check = c("Rows missing vs site total", "CVEs missing vs official CISA file",
+            "Bad CVE ID format", "Missing vendor or product", "Missing vulnerability name",
+            "Date added missing", "Due date missing", "Due date before date added",
+            "Ransomware not Known/Unknown", "CVE year after year added",
+            "No CWE listed (info only)"),
+  problems = c(total - nrow(kev),
+               nrow(anti_join(official, kev, by = c("cveID" = "cve_id"))),
+               sum(!str_detect(kev$cve_id, "^CVE-\\d{4}-\\d{4,}$")),
+               sum(is.na(kev$vendor) | is.na(kev$product)),
+               sum(is.na(kev$vulnerability_name)),
+               sum(is.na(kev$date_added)), sum(is.na(kev$due_date)),
+               sum(kev$remediation_days < 0, na.rm = TRUE),
+               sum(!kev$ransomware %in% c("Known", "Unknown")),
+               sum(kev$cve_year > kev$year_added, na.rm = TRUE),
+               sum(is.na(kev$cwe))))
+validation
+```
+
+# summary
+```{r}
+kev |> summarise(cves = n(), vendors = n_distinct(vendor),
+                 pct_ransomware = mean(known_ransomware) * 100,
+                 median_days_to_fix = median(remediation_days))
+kev |> count(vendor, sort = TRUE) |> head(10)
+```
+
+# save clean data
+```{r}
+write_csv(kev, "../data/processed/cisa_kev_clean.csv")
+write_csv(validation, "../data/processed/cisa_kev_validation.csv")
+```

@@ -1,0 +1,12 @@
+validation_check,violations,status
+Missing CVE identifiers,0,Pass
+Duplicate CVE identifiers,0,Pass
+Unexpected CVE identifiers,0,Pass
+Missing sampled vulnerabilities,0,Pass
+Invalid impact classifications,0,Pass
+Invalid mitigation classifications,0,Pass
+Invalid workaround classifications,0,Pass
+Invalid customer action classifications,0,Pass
+Invalid restart classifications,0,Pass
+Missing supporting evidence,0,Pass
+Invalid extraction status,0,Pass

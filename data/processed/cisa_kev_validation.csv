@@ -1,0 +1,12 @@
+check,problems
+Rows missing vs site total,0
+CVEs missing vs official CISA file,0
+Bad CVE ID format,0
+Missing vendor or product,0
+Missing vulnerability name,0
+Date added missing,0
+Due date missing,0
+Due date before date added,0
+Ransomware not Known/Unknown,0
+CVE year after year added,0
+No CWE listed (info only),175
