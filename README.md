@@ -1,6 +1,7 @@
 # Cybersecurity and Risk Management
 
 ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
+
 ## Submission
 
 | Item | Link |
@@ -14,8 +15,9 @@ ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 | Member | What I built | Portfolio project entry |
 |---|---|---|
 | Lily Diehl | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
-EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | [GitHub Portfolio link pending] |
-| Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, and Tableau visualizations | [GitHub Portfolio link pending] |
+| Savannah Grubbs | EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | [GitHub Portfolio link pending] |
+| Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, and Tableau visualizations | https://github.com/megwatson8/portfolio.git |
+
 Each member adds this project to their own portfolio site, in their own words, with a link
 back to this repository and the dashboard, and updates the Skills section of their portfolio
 and of their `business_intelligence` README with skills they used in this project.
