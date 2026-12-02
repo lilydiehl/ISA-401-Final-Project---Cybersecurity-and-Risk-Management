@@ -476,30 +476,6 @@ stopifnot(
 print("All join integrity checks passed.")
 ```
 
-### Missing Value Assessment
-
-```{r merged-missing-values}
-missing_summary <- master_data %>%
-  summarise(
-    across(everything(), ~ sum(is.na(.x)))
-  ) %>%
-  pivot_longer(
-    everything(),
-    names_to = "variable",
-    values_to = "missing_count"
-  ) %>%
-  mutate(
-    percent_missing = round(
-      missing_count / nrow(master_data) * 100, 2
-    )
-  ) %>%
-  arrange(desc(percent_missing))
-
-knitr::kable(missing_summary)
-```
-
-Missing values in the merged dataset primarily reflect differences in source coverage. Missing CVSS scores and unavailable supplementary information are retained rather than replaced with zero. KEV and MSRC membership indicators are set to FALSE for unmatched vulnerabilities, while source-specific attributes remain missing.
-
 ### Create Analytical Variables
 
 ```{r analytical-variables}
@@ -528,6 +504,30 @@ master_data %>%
 ```
 
 An eligibility indicator was created to identify vulnerabilities with both severity and predicted exploitation scores. This allows prioritization strategies to be compared using a consistent population. A separate indicator identifies vulnerabilities with completed LLM extraction for supplementary remediation analysis.
+
+### Missing Value Assessment
+
+```{r merged-missing-values}
+missing_summary <- master_data %>%
+  summarise(
+    across(everything(), ~ sum(is.na(.x)))
+  ) %>%
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "missing_count"
+  ) %>%
+  mutate(
+    percent_missing = round(
+      missing_count / nrow(master_data) * 100, 2
+    )
+  ) %>%
+  arrange(desc(percent_missing))
+
+knitr::kable(missing_summary)
+```
+
+Missing values in the merged dataset primarily reflect differences in source coverage. Missing CVSS scores and unavailable supplementary information are retained rather than replaced with zero. KEV and MSRC membership indicators are set to FALSE for unmatched vulnerabilities, while source-specific attributes remain missing.
 
 ## Save the final dataset
 

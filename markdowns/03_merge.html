@@ -475,9 +475,9 @@ Records</a></li>
 <li><a href="#join-summary" id="toc-join-summary">Join Summary</a></li>
 <li><a href="#join-integrity" id="toc-join-integrity">Join
 Integrity</a></li>
-<li><a href="#missing-value-assessment" id="toc-missing-value-assessment">Missing Value Assessment</a></li>
 <li><a href="#create-analytical-variables" id="toc-create-analytical-variables">Create Analytical
 Variables</a></li>
+<li><a href="#missing-value-assessment" id="toc-missing-value-assessment">Missing Value Assessment</a></li>
 </ul></li>
 <li><a href="#save-the-final-dataset" id="toc-save-the-final-dataset">Save the final dataset</a></li>
 </ul>
@@ -605,7 +605,7 @@ print(dataset_dimensions)</code></pre>
 ## $ cve_id                        &lt;chr&gt; &quot;CVE-2011-10034&quot;, &quot;CVE-2015-3310&quot;, &quot;CVE-…
 ## $ advisory_months               &lt;chr&gt; &quot;2025-Nov&quot;, &quot;2025-Aug&quot;, &quot;2025-Oct&quot;, &quot;202…
 ## $ msrc_title                    &lt;chr&gt; &quot;IRAI AUTOMGEN &lt;= 8.0.0.7 Use-After-Free…
-## $ narrative_text                &lt;chr&gt; &quot;Mariner: Mariner\r\nVulnCheck: VulnChec…
+## $ narrative_text                &lt;chr&gt; &quot;Mariner: Mariner\nVulnCheck: VulnCheck\…
 ## $ advisory_count                &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
 ## $ msrc_source_url               &lt;chr&gt; &quot;https://msrc.microsoft.com/update-guide…
 ## $ remediation_text              &lt;chr&gt; NA, NA, &quot;Release Notes | Security Update…
@@ -1192,6 +1192,43 @@ defined study population.</p>
 print(&quot;All join integrity checks passed.&quot;)</code></pre>
 <pre><code>## [1] &quot;All join integrity checks passed.&quot;</code></pre>
 </div>
+<div id="create-analytical-variables" class="section level3">
+<h3>Create Analytical Variables</h3>
+<pre class="r"><code>master_data &lt;- master_data %&gt;%
+  mutate(
+    eligible_for_comparison =
+      !is.na(cvss_score) &amp; !is.na(epss_score),
+
+    msrc_extracted =
+      replace_na(
+        msrc_extraction_status == &quot;Extracted&quot;,
+        FALSE
+      )
+  )
+
+master_data %&gt;%
+  summarise(
+    total_vulnerabilities = n(),
+    eligible_vulnerabilities = sum(eligible_for_comparison),
+    ineligible_vulnerabilities = sum(!eligible_for_comparison),
+    kev_vulnerabilities = sum(in_kev),
+    msrc_vulnerabilities = sum(in_msrc),
+    llm_extracted_vulnerabilities = sum(msrc_extracted)
+  ) %&gt;%
+  print(width = Inf)</code></pre>
+<pre><code>## # A tibble: 1 × 6
+##   total_vulnerabilities eligible_vulnerabilities ineligible_vulnerabilities
+##                   &lt;int&gt;                    &lt;int&gt;                      &lt;int&gt;
+## 1                 48150                    47253                        897
+##   kev_vulnerabilities msrc_vulnerabilities llm_extracted_vulnerabilities
+##                 &lt;int&gt;                &lt;int&gt;                         &lt;int&gt;
+## 1                 200                 4070                            50</code></pre>
+<p>An eligibility indicator was created to identify vulnerabilities with
+both severity and predicted exploitation scores. This allows
+prioritization strategies to be compared using a consistent population.
+A separate indicator identifies vulnerabilities with completed LLM
+extraction for supplementary remediation analysis.</p>
+</div>
 <div id="missing-value-assessment" class="section level3">
 <h3>Missing Value Assessment</h3>
 <pre class="r"><code>missing_summary &lt;- master_data %&gt;%
@@ -1445,6 +1482,16 @@ knitr::kable(missing_summary)</code></pre>
 <td align="right">0</td>
 <td align="right">0.00</td>
 </tr>
+<tr class="even">
+<td align="left">eligible_for_comparison</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
+<tr class="odd">
+<td align="left">msrc_extracted</td>
+<td align="right">0</td>
+<td align="right">0.00</td>
+</tr>
 </tbody>
 </table>
 <p>Missing values in the merged dataset primarily reflect differences in
@@ -1452,43 +1499,6 @@ source coverage. Missing CVSS scores and unavailable supplementary
 information are retained rather than replaced with zero. KEV and MSRC
 membership indicators are set to FALSE for unmatched vulnerabilities,
 while source-specific attributes remain missing.</p>
-</div>
-<div id="create-analytical-variables" class="section level3">
-<h3>Create Analytical Variables</h3>
-<pre class="r"><code>master_data &lt;- master_data %&gt;%
-  mutate(
-    eligible_for_comparison =
-      !is.na(cvss_score) &amp; !is.na(epss_score),
-
-    msrc_extracted =
-      replace_na(
-        msrc_extraction_status == &quot;Extracted&quot;,
-        FALSE
-      )
-  )
-
-master_data %&gt;%
-  summarise(
-    total_vulnerabilities = n(),
-    eligible_vulnerabilities = sum(eligible_for_comparison),
-    ineligible_vulnerabilities = sum(!eligible_for_comparison),
-    kev_vulnerabilities = sum(in_kev),
-    msrc_vulnerabilities = sum(in_msrc),
-    llm_extracted_vulnerabilities = sum(msrc_extracted)
-  ) %&gt;%
-  print(width = Inf)</code></pre>
-<pre><code>## # A tibble: 1 × 6
-##   total_vulnerabilities eligible_vulnerabilities ineligible_vulnerabilities
-##                   &lt;int&gt;                    &lt;int&gt;                      &lt;int&gt;
-## 1                 48150                    47253                        897
-##   kev_vulnerabilities msrc_vulnerabilities llm_extracted_vulnerabilities
-##                 &lt;int&gt;                &lt;int&gt;                         &lt;int&gt;
-## 1                 200                 4070                            50</code></pre>
-<p>An eligibility indicator was created to identify vulnerabilities with
-both severity and predicted exploitation scores. This allows
-prioritization strategies to be compared using a consistent population.
-A separate indicator identifies vulnerabilities with completed LLM
-extraction for supplementary remediation analysis.</p>
 </div>
 </div>
 <div id="save-the-final-dataset" class="section level2">
