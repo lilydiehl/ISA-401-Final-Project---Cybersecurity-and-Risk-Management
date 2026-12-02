@@ -1,4 +1,4 @@
-# [Project Title]
+# Cybersecurity and Risk Management
 
 ISA 401 Final Project, Fall 2026, Team 11, Section A and B
 
@@ -21,7 +21,7 @@ Never commit API keys. Keep them in a .Renviron file in this folder (already in 
 
 | Item | Link |
 |---|---|
-| Dashboard (Tableau Public or Power BI) | [link] |
+| Dashboard (Tableau Public) | [link] |
 | Recorded technical presentation (YouTube, unlisted) | [link] |
 | This repository | https://github.com/lilydiehl/ISA-401-Final-Project---Cybersecurity-and-Risk-Management.git |
 
@@ -52,10 +52,10 @@ LLM extraction from text).
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
-| National Vulnerability Database (NVD) | https://nvd.nist.gov/developers/vulnerabilities | API Key | one vulnerabiltity (CVE) | `markdowns/01_nvd_acquisition_cleaning.Rmd` |
-| Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web Scrapping | [ ] |`markdowns/01_cisa_kev_scraping_cleaning.Rmd` |
-| Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | API Key | [ ] | [ ] |
-| Microsoft Security Update Guide | https://msrc.microsoft.com/update-guide/en-us/ | Structured LLM Extraction | [ ] | [ ] |
+| National Vulnerability Database (NVD) | https://nvd.nist.gov/developers/vulnerabilities | API Key | one vulnerability (CVE) | `markdowns/01_nvd_acquisition_cleaning.Rmd` |
+| Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web Scraping | one vulnerability (CVE) that CISA has confirmed is being actively exploited |`markdowns/01_cisa_kev_scraping_cleaning.Rmd` |
+| Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | API Key | [ ] | `markdowns/01_epss_acquisition_cleaning.Rmd` |
+| Microsoft Security Update Guide | https://msrc.microsoft.com/update-guide/en-us/ | LLM Extraction | [ ] | `markdowns/01_msrc_extraction_cleaning.Rmd` |
 
 ## Pipeline
 

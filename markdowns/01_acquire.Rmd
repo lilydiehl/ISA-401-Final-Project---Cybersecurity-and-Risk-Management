@@ -10,15 +10,19 @@ output:
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 ```
 
-## Source 1: [name] ([web scraping / API / LLM extraction])
+## Source 1: National Vulnerability Database (NVD) (API)
+
+What one row is: one vulnerability (CVE)
+
+## Source 2: Known Exploited Vulnerabilities (KEV) Catalog (Web Scraping)
+
+What one row is: one vulnerability (CVE) that CISA has confirmed is being actively exploited
+
+## Source 3: Exploit Prediction Scoring System (EPSS) (API)
 
 What one row is: [ ]
 
-## Source 2: [name]
-
-What one row is: [ ]
-
-## Source 3: [name]
+## Source 3: Microsoft Security Update Guide (LLM Extraction)
 
 What one row is: [ ]
 
