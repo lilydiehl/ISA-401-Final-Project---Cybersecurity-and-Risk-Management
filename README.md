@@ -1,6 +1,6 @@
 # [Project Title]
 
-ISA 401 Final Project, Fall 2026, Team [number], Section [A or B]
+ISA 401 Final Project, Fall 2026, Team 11, Section A and B
 
 <!--
 How to use this template (delete this comment block once your team is set up):
@@ -23,15 +23,15 @@ Never commit API keys. Keep them in a .Renviron file in this folder (already in 
 |---|---|
 | Dashboard (Tableau Public or Power BI) | [link] |
 | Recorded technical presentation (YouTube, unlisted) | [link] |
-| This repository | [link] |
+| This repository | https://github.com/lilydiehl/ISA-401-Final-Project---Cybersecurity-and-Risk-Management.git |
 
 ## Team
 
 | Member | What I built | Portfolio project entry |
 |---|---|---|
-| [First Last] | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
-| [First Last] | [ ] | [ ] |
-| [First Last] | [ ] | [ ] |
+| Lily Diehl | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
+| Savannah Grubbs | [ ] | [ ] |
+| Megan Watson | [ ] | [ ] |
 
 Each member adds this project to their own portfolio site, in their own words, with a link
 back to this repository and the dashboard, and updates the Skills section of their portfolio
@@ -39,9 +39,11 @@ and of their `business_intelligence` README with skills they used in this projec
 
 ## The Question
 
-[The research question or business problem, in one or two sentences.]
+When security teams can only fix a fraction of their vulnerabilities, does adding actual exploitation (CISA KEV) and predicted exploitation (EPSS) to CVSS severity scores change which ones get fixed first, and does a severity-only approach miss real risk?
 
-[Why it matters, and what makes it interesting or new compared with analyzing an existing dataset.]
+Teams face far more vulnerabilities than they can patch, and most still rank by CVSS even though few vulnerabilities are ever exploited. Putting effort in the wrong place leaves attackers' actual targets open.
+
+No single dataset answers this. We build our own by joining four sources on CVE ID: NVD severity scores (API), the CISA KEV catalog (web scraped), EPSS predictions (API), and Microsoft Security Update Guide details extracted with an LLM. Together they let us simulate 10%, 20%, and 30% patching budgets and compare what each method catches or misses.
 
 ## Data Sources
 
@@ -50,9 +52,10 @@ LLM extraction from text).
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
-| [name] | [url] | [web scraping / API / LLM extraction] | [one listing on one date] | `markdowns/01_acquire.Rmd` |
-| [name] | [url] | [ ] | [ ] | [ ] |
-| [name] | [url] | [ ] | [ ] | [ ] |
+| National Vulnerability Database (NVD) | https://nvd.nist.gov/developers/vulnerabilities | API Key | one vulnerabiltity (CVE) | `markdowns/01_nvd_acquisition_cleaning.Rmd` |
+| Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web Scrapping | [ ] |`markdowns/01_cisa_kev_scraping_cleaning.Rmd` |
+| Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | API Key | [ ] | [ ] |
+| Microsoft Security Update Guide | https://msrc.microsoft.com/update-guide/en-us/ | Structured LLM Extraction | [ ] | [ ] |
 
 ## Pipeline
 
