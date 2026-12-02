@@ -49,12 +49,13 @@ Structured LLM extraction was conducted on a sample of 50 Microsoft advisory vul
 
 | Step | File | What it does |
 |---|---|---|
-| 1. Acquire and clean NVD | `markdowns/01_nvd_acquisition_cleaning.Rmd` | Collects vulnerability information and CVSS severity scores. |
-| 2. Acquire and clean CISA KEV | `markdowns/01_cisa_kev_scraping_cleaning.Rmd` | Collects and cleans documented exploitation information. |
-| 3. Acquire and clean EPSS | `markdowns/01_epss_acquisition_cleaning.Rmd` | Collects, cleans, and validates predicted exploitation probabilities and percentiles. |
-| 4. Extract and clean MSRC | `markdowns/01_msrc_extraction_cleaning.Rmd` | Processes Microsoft advisory data and structured LLM extraction results. |
-| 5. Merge | `markdowns/03_merge.Rmd` | Integrates vulnerability datasets using CVE identifiers. |
-| 6. Validate and summarize | `markdowns/04_validate.Rmd` | Evaluates merged data quality, source coverage, missing values, and descriptive statistics. |
+| 1. Acquire | `markdowns/01_acquire.Rmd` | Acquire sources raw data. |
+| 2. Clean NVD | `markdowns/02_nvd_acquisition_cleaning.Rmd` | Collects vulnerability information and CVSS severity scores. |
+| 2. Clean CISA KEV | `markdowns/02_cisa_kev_scraping_cleaning.Rmd` | Collects and cleans documented exploitation information. |
+| 2. Clean EPSS | `markdowns/02_epss_acquisition_cleaning.Rmd` | Collects, cleans, and validates predicted exploitation probabilities and percentiles. |
+| 2. Clean MSRC | `markdowns/02_msrc_extraction_cleaning.Rmd` | Processes Microsoft advisory data and structured LLM extraction results. |
+| 3. Merge | `markdowns/03_merge.Rmd` | Integrates vulnerability datasets using CVE identifiers. |
+| 4. Validate and summarize | `markdowns/04_validate.Rmd` | Evaluates merged data quality, source coverage, missing values, and descriptive statistics. |
 
 Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/`.
 
