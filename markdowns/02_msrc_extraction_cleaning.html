@@ -9,11 +9,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Megan Watson" />
+<meta name="author" content="Savannah Grubbs" />
 
 <meta name="date" content="2026-12-01" />
 
-<title>CISA KEV scraping and cleaning</title>
+<title>MSRC Data Acquisition and Structured Extraction</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -350,373 +350,1533 @@ display: none;
 
 
 
-<h1 class="title toc-ignore">CISA KEV scraping and cleaning</h1>
-<h4 class="author">Megan Watson</h4>
+<h1 class="title toc-ignore">MSRC Data Acquisition and Structured
+Extraction</h1>
+<h4 class="author">Savannah Grubbs</h4>
 <h4 class="date">2026-12-01</h4>
 
 </div>
 
 
-<div id="part-1-scrape-the-data" class="section level1">
-<h1>part 1: scrape the data</h1>
+<div id="project-overview" class="section level1">
+<h1>Project Overview</h1>
+<p>This file acquires Microsoft security vulnerability advisories and
+uses a large language model (LLM) to extract structured information from
+narrative text.</p>
+<p>This data supplements NVD severity scores, CISA known exploitation
+evidence, and EPSS predicted exploitation probabilities.</p>
 </div>
-<div id="load-packages" class="section level1">
-<h1>load packages</h1>
-<pre class="r"><code>library(rvest); library(dplyr); library(stringr); library(readr)</code></pre>
-<pre><code>## 
-## Attaching package: &#39;dplyr&#39;</code></pre>
-<pre><code>## The following objects are masked from &#39;package:stats&#39;:
-## 
-##     filter, lag</code></pre>
-<pre><code>## The following objects are masked from &#39;package:base&#39;:
-## 
-##     intersect, setdiff, setequal, union</code></pre>
-<pre><code>## 
-## Attaching package: &#39;readr&#39;</code></pre>
-<pre><code>## The following object is masked from &#39;package:rvest&#39;:
-## 
-##     guess_encoding</code></pre>
-<pre class="r"><code>library(lubridate); library(tidyr); library(purrr)</code></pre>
-<pre><code>## 
-## Attaching package: &#39;lubridate&#39;</code></pre>
-<pre><code>## The following objects are masked from &#39;package:base&#39;:
-## 
-##     date, intersect, setdiff, union</code></pre>
-<pre class="r"><code>options(HTTPUserAgent = &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) ISA401 student project&quot;)</code></pre>
+<div id="data-source" class="section level1">
+<h1>Data Source</h1>
+<p>Source: Microsoft Security Response Center (MSRC)</p>
+<p>Website: <a href="https://msrc.microsoft.com/update-guide/en-us/" class="uri">https://msrc.microsoft.com/update-guide/en-us/</a></p>
+<p>Acquisition Method: Structured extraction from unstructured data
+using an LLM.</p>
+<p>Purpose: Identify additional vulnerability context, mitigation
+guidance, workarounds, and remediation recommendations.</p>
 </div>
-<div id="check-for-scraping" class="section level1">
-<h1>check for scraping</h1>
-<pre class="r"><code>robots &lt;- readLines(&quot;https://www.cisa.gov/robots.txt&quot;)</code></pre>
-<pre><code>## Warning in readLines(&quot;https://www.cisa.gov/robots.txt&quot;): incomplete final line
-## found on &#39;https://www.cisa.gov/robots.txt&#39;</code></pre>
-<pre class="r"><code>robots[str_detect(robots, &quot;Disallow&quot;)]</code></pre>
-<pre><code>##  [1] &quot;Disallow: /core/&quot;                                     
-##  [2] &quot;Disallow: /profiles/&quot;                                 
-##  [3] &quot;Disallow: /README.md&quot;                                 
-##  [4] &quot;Disallow: /composer/Metapackage/README.txt&quot;           
-##  [5] &quot;Disallow: /composer/Plugin/ProjectMessage/README.md&quot;  
-##  [6] &quot;Disallow: /composer/Plugin/Scaffold/README.md&quot;        
-##  [7] &quot;Disallow: /composer/Plugin/VendorHardening/README.txt&quot;
-##  [8] &quot;Disallow: /composer/Template/README.txt&quot;              
-##  [9] &quot;Disallow: /modules/README.txt&quot;                        
-## [10] &quot;Disallow: /sites/README.txt&quot;                          
-## [11] &quot;Disallow: /themes/README.txt&quot;                         
-## [12] &quot;Disallow: /admin/&quot;                                    
-## [13] &quot;Disallow: /comment/reply/&quot;                            
-## [14] &quot;Disallow: /filter/tips&quot;                               
-## [15] &quot;Disallow: /node/add/&quot;                                 
-## [16] &quot;Disallow: /search/&quot;                                   
-## [17] &quot;Disallow: /search?&quot;                                   
-## [18] &quot;Disallow: /user/register&quot;                             
-## [19] &quot;Disallow: /user/password&quot;                             
-## [20] &quot;Disallow: /user/login&quot;                                
-## [21] &quot;Disallow: /user/logout&quot;                               
-## [22] &quot;Disallow: /media/oembed&quot;                              
-## [23] &quot;Disallow: /*/media/oembed&quot;                            
-## [24] &quot;Disallow: /index.php/admin/&quot;                          
-## [25] &quot;Disallow: /index.php/comment/reply/&quot;                  
-## [26] &quot;Disallow: /index.php/filter/tips&quot;                     
-## [27] &quot;Disallow: /index.php/node/add/&quot;                       
-## [28] &quot;Disallow: /index.php/search/&quot;                         
-## [29] &quot;Disallow: /index.php/search?&quot;                         
-## [30] &quot;Disallow: /index.php/user/password&quot;                   
-## [31] &quot;Disallow: /index.php/user/register&quot;                   
-## [32] &quot;Disallow: /index.php/user/login&quot;                      
-## [33] &quot;Disallow: /index.php/user/logout&quot;                     
-## [34] &quot;Disallow: /index.php/media/oembed&quot;                    
-## [35] &quot;Disallow: /index.php/*/media/oembed&quot;                  
-## [36] &quot;Disallow: /&quot;</code></pre>
+<div id="load-required-packages" class="section level1">
+<h1>1. Load Required Packages</h1>
+<pre class="r"><code>library(httr)
+library(jsonlite)
+library(dplyr)
+library(readr)
+library(rprojroot)</code></pre>
 </div>
-<div id="download-first-page" class="section level1">
-<h1>download first page</h1>
-<pre class="r"><code>base_url &lt;- &quot;https://www.cisa.gov/known-exploited-vulnerabilities-catalog&quot;
-page &lt;- read_html(url(base_url), encoding = &quot;UTF-8&quot;)
-page</code></pre>
-<pre><code>## {html_document}
-## &lt;html lang=&quot;en&quot; dir=&quot;ltr&quot; prefix=&quot;og: https://ogp.me/ns#&quot; class=&quot;no-js&quot;&gt;
-## [1] &lt;head&gt;\n&lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8 ...
-## [2] &lt;body class=&quot;path-node not-front node-page node-page--node-type-flexible- ...</code></pre>
+<div id="test-msrc-data-connection" class="section level1">
+<h1>2. Test MSRC Data Connection</h1>
+<p>Retrieve Microsoft security advisories for January 2025 to inspect
+the available vulnerability information.</p>
+<pre class="r"><code>msrc_url &lt;- paste0(
+  &quot;https://api.msrc.microsoft.com/cvrf/v3.0/&quot;,
+  &quot;cvrf/2025-Jan&quot;
+)
+
+msrc_response &lt;- GET(
+  msrc_url,
+  accept_json()
+)
+
+stop_for_status(msrc_response)
+
+msrc_json &lt;- fromJSON(
+  content(
+    msrc_response,
+    as = &quot;text&quot;,
+    encoding = &quot;UTF-8&quot;
+  ),
+  simplifyVector = FALSE
+)
+
+status_code(msrc_response)</code></pre>
+<pre><code>## [1] 200</code></pre>
+<pre class="r"><code>names(msrc_json)</code></pre>
+<pre><code>## [1] &quot;DocumentTitle&quot;     &quot;DocumentType&quot;      &quot;DocumentPublisher&quot;
+## [4] &quot;DocumentTracking&quot;  &quot;DocumentNotes&quot;     &quot;ProductTree&quot;      
+## [7] &quot;Vulnerability&quot;</code></pre>
 </div>
-<div id="find-the-selector" class="section level1">
-<h1>find the selector</h1>
-<pre class="r"><code>entries &lt;- page |&gt; html_elements(&quot;.c-view__row&quot;)
-length(entries)</code></pre>
-<pre><code>## [1] 20</code></pre>
-<pre class="r"><code>cat(html_text2(entries[1]))</code></pre>
-<pre><code>## Rejetto | HTTP File Server (HFS)
-## CVE-2026-61500
-## Rejetto HTTP File Server (HFS) Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) Vulnerability: Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via the server_code configuration feature.
+<div id="inspect-microsoft-vulnerability-data" class="section level1">
+<h1>3. Inspect Microsoft Vulnerability Data</h1>
+<p>Examine the number of vulnerabilities, available fields, and
+narrative advisory content to identify suitable information for
+structured LLM extraction.</p>
+<pre class="r"><code>msrc_vulnerabilities &lt;- msrc_json$Vulnerability
+
+length(msrc_vulnerabilities)</code></pre>
+<pre><code>## [1] 371</code></pre>
+<pre class="r"><code>first_vulnerability &lt;- msrc_vulnerabilities[[1]]
+
+names(first_vulnerability)</code></pre>
+<pre><code>##  [1] &quot;Title&quot;                  &quot;Notes&quot;                  &quot;DiscoveryDate&quot;         
+##  [4] &quot;DiscoveryDateSpecified&quot; &quot;ReleaseDate&quot;            &quot;ReleaseDateSpecified&quot;  
+##  [7] &quot;CVE&quot;                    &quot;CWE&quot;                    &quot;ProductStatuses&quot;       
+## [10] &quot;Threats&quot;                &quot;CVSSScoreSets&quot;          &quot;Remediations&quot;          
+## [13] &quot;Acknowledgments&quot;        &quot;Ordinal&quot;                &quot;RevisionHistory&quot;</code></pre>
+<pre class="r"><code>first_vulnerability$CVE</code></pre>
+<pre><code>## [1] &quot;CVE-2022-49043&quot;</code></pre>
+<pre class="r"><code>first_vulnerability$Title</code></pre>
+<pre><code>## $Value
+## [1] &quot;xmlXIncludeAddNode in xinclude.c in libxml2 before 2.11.0 has a use-after-free.&quot;</code></pre>
+<pre class="r"><code>first_vulnerability$Notes</code></pre>
+<pre><code>## [[1]]
+## [[1]]$Title
+## [1] &quot;Description&quot;
 ## 
-## Related CWE: CWE-338
+## [[1]]$Type
+## [1] 2
 ## 
-## Known To Be Used in Ransomware Campaigns? Unknown
-## Forensic triage required per BOD 26-04: Yes
-## Date Added: 2026-11-30
-## Due Date: 2026-12-03
-## Action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset&#39;s internet exposure and ensuring adherence to BOD 26-04 patching guidelines.
-## Additional Notes
-## This vulnerability affects an open-source component, third-party library, protocol, or proprietary implementation that could be used by different products. For more information, please see: https://github.com/rejetto/hfs/releases/tag/v3.2.1 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-61500</code></pre>
+## [[1]]$Ordinal
+## [1] &quot;0&quot;
+## 
+## 
+## [[2]]
+## [[2]]$Title
+## [1] &quot;FAQ&quot;
+## 
+## [[2]]$Type
+## [1] 4
+## 
+## [[2]]$Ordinal
+## [1] &quot;10&quot;
+## 
+## [[2]]$Value
+## [1] &quot;&lt;p&gt;&lt;strong&gt;Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See &lt;a href=\&quot;https://www.microsoft.com/en-us/msrc/blog/2025/10/toward-greater-transparency-machine-readable-vulnerability-exploitability-xchange-for-azure-linux\&quot;&gt;this blog&lt;/a&gt; post for more information. If impact to additional products is identified, we will update the CVE to reflect this.&lt;/p&gt;\n&quot;
+## 
+## 
+## [[3]]
+## [[3]]$Title
+## [1] &quot;Mariner&quot;
+## 
+## [[3]]$Type
+## [1] 7
+## 
+## [[3]]$Ordinal
+## [1] &quot;20&quot;
+## 
+## [[3]]$Value
+## [1] &quot;Mariner&quot;
+## 
+## 
+## [[4]]
+## [[4]]$Title
+## [1] &quot;mitre&quot;
+## 
+## [[4]]$Type
+## [1] 8
+## 
+## [[4]]$Ordinal
+## [1] &quot;30&quot;
+## 
+## [[4]]$Value
+## [1] &quot;mitre&quot;
+## 
+## 
+## [[5]]
+## [[5]]$Title
+## [1] &quot;Customer Action Required&quot;
+## 
+## [[5]]$Type
+## [1] 6
+## 
+## [[5]]$Ordinal
+## [1] &quot;40&quot;
+## 
+## [[5]]$Value
+## [1] &quot;Yes&quot;</code></pre>
 </div>
-<div id="count-the-pages" class="section level1">
-<h1>count the pages</h1>
-<pre class="r"><code>total &lt;- page |&gt; html_text2() |&gt; str_match(&quot;Showing.*?of\\s*([\\d,]+)&quot;)
-total &lt;- as.integer(str_remove_all(total[, 2], &quot;,&quot;))
-n_pages &lt;- ceiling(total / 20)
-total; n_pages</code></pre>
-<pre><code>## [1] 1810</code></pre>
-<pre><code>## [1] 91</code></pre>
+<div id="inspect-narrative-advisory-content" class="section level1">
+<h1>4. Inspect Narrative Advisory Content</h1>
+<p>Examine vulnerability notes, threat information, and remediation
+guidance to identify meaningful variables for structured LLM
+extraction.</p>
+<pre class="r"><code>first_vulnerability$Remediations</code></pre>
+<pre><code>## [[1]]
+## [[1]]$Description
+## [[1]]$Description$Value
+## [1] &quot;CBL-Mariner Releases&quot;
+## 
+## 
+## [[1]]$URL
+## [1] &quot;&quot;
+## 
+## [[1]]$ProductID
+## [[1]]$ProductID[[1]]
+## [1] &quot;19520-16823&quot;
+## 
+## [[1]]$ProductID[[2]]
+## [1] &quot;20051-17086&quot;
+## 
+## [[1]]$ProductID[[3]]
+## [1] &quot;20051-21692&quot;
+## 
+## 
+## [[1]]$Type
+## [1] 2
+## 
+## [[1]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[1]]$DateSpecified
+## [1] FALSE
+## 
+## [[1]]$AffectedFiles
+## list()
+## 
+## [[1]]$RestartRequired
+## [[1]]$RestartRequired$Value
+## [1] &quot;No&quot;
+## 
+## 
+## [[1]]$SubType
+## [1] &quot;Security Update&quot;
+## 
+## [[1]]$FixedBuild
+## [1] &quot;2.10.4-5&quot;
+## 
+## 
+## [[2]]
+## [[2]]$URL
+## [1] &quot;https://learn.microsoft.com/en-us/azure/azure-linux/tutorial-azure-linux-upgrade&quot;
+## 
+## [[2]]$ProductID
+## [[2]]$ProductID[[1]]
+## [1] &quot;19520-16823&quot;
+## 
+## [[2]]$ProductID[[2]]
+## [1] &quot;20051-17086&quot;
+## 
+## [[2]]$ProductID[[3]]
+## [1] &quot;20051-21692&quot;
+## 
+## 
+## [[2]]$Type
+## [1] 3
+## 
+## [[2]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[2]]$DateSpecified
+## [1] FALSE
+## 
+## [[2]]$AffectedFiles
+## list()
+## 
+## [[2]]$SubType
+## [1] &quot;CBL-Mariner Releases&quot;</code></pre>
+<pre class="r"><code>first_vulnerability$Threats</code></pre>
+<pre><code>## [[1]]
+## [[1]]$Description
+## named list()
+## 
+## [[1]]$ProductID
+## [[1]]$ProductID[[1]]
+## [1] &quot;19520-16823&quot;
+## 
+## 
+## [[1]]$Type
+## [1] 0
+## 
+## [[1]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[1]]$DateSpecified
+## [1] FALSE
+## 
+## 
+## [[2]]
+## [[2]]$Description
+## named list()
+## 
+## [[2]]$ProductID
+## [[2]]$ProductID[[1]]
+## [1] &quot;20051-17086&quot;
+## 
+## 
+## [[2]]$Type
+## [1] 0
+## 
+## [[2]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[2]]$DateSpecified
+## [1] FALSE
+## 
+## 
+## [[3]]
+## [[3]]$Description
+## named list()
+## 
+## [[3]]$ProductID
+## [[3]]$ProductID[[1]]
+## [1] &quot;20051-21692&quot;
+## 
+## 
+## [[3]]$Type
+## [1] 0
+## 
+## [[3]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[3]]$DateSpecified
+## [1] FALSE
+## 
+## 
+## [[4]]
+## [[4]]$Description
+## [[4]]$Description$Value
+## [1] &quot;Critical&quot;
+## 
+## 
+## [[4]]$ProductID
+## [[4]]$ProductID[[1]]
+## [1] &quot;19520-16823&quot;
+## 
+## 
+## [[4]]$Type
+## [1] 3
+## 
+## [[4]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[4]]$DateSpecified
+## [1] FALSE
+## 
+## 
+## [[5]]
+## [[5]]$Description
+## [[5]]$Description$Value
+## [1] &quot;Critical&quot;
+## 
+## 
+## [[5]]$ProductID
+## [[5]]$ProductID[[1]]
+## [1] &quot;20051-17086&quot;
+## 
+## 
+## [[5]]$Type
+## [1] 3
+## 
+## [[5]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[5]]$DateSpecified
+## [1] FALSE
+## 
+## 
+## [[6]]
+## [[6]]$Description
+## [[6]]$Description$Value
+## [1] &quot;Critical&quot;
+## 
+## 
+## [[6]]$ProductID
+## [[6]]$ProductID[[1]]
+## [1] &quot;20051-21692&quot;
+## 
+## 
+## [[6]]$Type
+## [1] 3
+## 
+## [[6]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[6]]$DateSpecified
+## [1] FALSE</code></pre>
+<pre class="r"><code>second_vulnerability &lt;- msrc_vulnerabilities[[2]]
+
+second_vulnerability$CVE</code></pre>
+<pre><code>## [1] &quot;CVE-2024-10846&quot;</code></pre>
+<pre class="r"><code>second_vulnerability$Title</code></pre>
+<pre><code>## $Value
+## [1] &quot;Excessive Platform Resource Consumption within a Loop when unmarshalling Compose file having recursive loop&quot;</code></pre>
+<pre class="r"><code>second_vulnerability$Notes</code></pre>
+<pre><code>## [[1]]
+## [[1]]$Title
+## [1] &quot;Description&quot;
+## 
+## [[1]]$Type
+## [1] 2
+## 
+## [[1]]$Ordinal
+## [1] &quot;0&quot;
+## 
+## 
+## [[2]]
+## [[2]]$Title
+## [1] &quot;FAQ&quot;
+## 
+## [[2]]$Type
+## [1] 4
+## 
+## [[2]]$Ordinal
+## [1] &quot;10&quot;
+## 
+## [[2]]$Value
+## [1] &quot;&lt;p&gt;&lt;strong&gt;Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See &lt;a href=\&quot;https://www.microsoft.com/en-us/msrc/blog/2025/10/toward-greater-transparency-machine-readable-vulnerability-exploitability-xchange-for-azure-linux\&quot;&gt;this blog&lt;/a&gt; post for more information. If impact to additional products is identified, we will update the CVE to reflect this.&lt;/p&gt;\n&quot;
+## 
+## 
+## [[3]]
+## [[3]]$Title
+## [1] &quot;Mariner&quot;
+## 
+## [[3]]$Type
+## [1] 7
+## 
+## [[3]]$Ordinal
+## [1] &quot;20&quot;
+## 
+## [[3]]$Value
+## [1] &quot;Mariner&quot;
+## 
+## 
+## [[4]]
+## [[4]]$Title
+## [1] &quot;Docker&quot;
+## 
+## [[4]]$Type
+## [1] 8
+## 
+## [[4]]$Ordinal
+## [1] &quot;30&quot;
+## 
+## [[4]]$Value
+## [1] &quot;Docker&quot;
+## 
+## 
+## [[5]]
+## [[5]]$Title
+## [1] &quot;Customer Action Required&quot;
+## 
+## [[5]]$Type
+## [1] 6
+## 
+## [[5]]$Ordinal
+## [1] &quot;40&quot;
+## 
+## [[5]]$Value
+## [1] &quot;Yes&quot;</code></pre>
+<pre class="r"><code>second_vulnerability$Remediations</code></pre>
+<pre><code>## [[1]]
+## [[1]]$Description
+## [[1]]$Description$Value
+## [1] &quot;CBL-Mariner Releases&quot;
+## 
+## 
+## [[1]]$URL
+## [1] &quot;&quot;
+## 
+## [[1]]$ProductID
+## [[1]]$ProductID[[1]]
+## [1] &quot;17486-17084&quot;
+## 
+## [[1]]$ProductID[[2]]
+## [1] &quot;19334-17084&quot;
+## 
+## 
+## [[1]]$Type
+## [1] 2
+## 
+## [[1]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[1]]$DateSpecified
+## [1] FALSE
+## 
+## [[1]]$AffectedFiles
+## list()
+## 
+## [[1]]$RestartRequired
+## [[1]]$RestartRequired$Value
+## [1] &quot;No&quot;
+## 
+## 
+## [[1]]$SubType
+## [1] &quot;Security Update&quot;
+## 
+## [[1]]$FixedBuild
+## [1] &quot;2.27.0-4&quot;
+## 
+## 
+## [[2]]
+## [[2]]$URL
+## [1] &quot;https://learn.microsoft.com/en-us/azure/azure-linux/tutorial-azure-linux-upgrade&quot;
+## 
+## [[2]]$ProductID
+## [[2]]$ProductID[[1]]
+## [1] &quot;17486-17084&quot;
+## 
+## [[2]]$ProductID[[2]]
+## [1] &quot;19334-17084&quot;
+## 
+## 
+## [[2]]$Type
+## [1] 3
+## 
+## [[2]]$Date
+## [1] &quot;0001-01-01T00:00:00&quot;
+## 
+## [[2]]$DateSpecified
+## [1] FALSE
+## 
+## [[2]]$AffectedFiles
+## list()
+## 
+## [[2]]$SubType
+## [1] &quot;CBL-Mariner Releases&quot;</code></pre>
 </div>
-<div id="read-one-entry" class="section level1">
-<h1>read one entry</h1>
-<pre class="r"><code>parse_entry &lt;- function(entry) {
-  txt   &lt;- html_text2(entry)
-  lines &lt;- str_squish(str_split_1(txt, &quot;\n&quot;))
-  lines &lt;- lines[lines != &quot;&quot;]
-  cve_line   &lt;- which(str_detect(lines, &quot;^CVE-\\d{4}-\\d+$&quot;))[1]
-  label_line &lt;- which(str_detect(lines, &quot;^(Related CWE|Known To Be Used)&quot;))[1]
-  tibble(
-    cve_id         = lines[cve_line],
-    vendor_product = str_subset(lines, &quot; \\| &quot;)[1],
-    name_desc      = paste(lines[(cve_line + 1):(label_line - 1)], collapse = &quot;: &quot;),
-    cwe            = str_match(txt, &quot;Related CWE:?[ \\t]*([^\\n]*)&quot;)[, 2],
-    ransomware     = str_match(txt, &quot;Ransomware Campaigns\\?\\s*(Known|Unknown)&quot;)[, 2],
-    action         = str_match(txt, &quot;Action:\\s*([^\\n]*)&quot;)[, 2],
-    date_added     = str_match(txt, &quot;Date Added:\\s*(\\d{4}-\\d{2}-\\d{2})&quot;)[, 2],
-    due_date       = str_match(txt, &quot;Due Date:\\s*(\\d{4}-\\d{2}-\\d{2})&quot;)[, 2]
+<div id="acquire-2025-microsoft-security-advisories" class="section level1">
+<h1>5. Acquire 2025 Microsoft Security Advisories</h1>
+<p>Retrieve all twelve monthly security advisory documents for 2025
+using Microsoft’s CVRF API.</p>
+<pre class="r"><code>msrc_months &lt;- paste0(&quot;2025-&quot;, month.abb)
+
+get_msrc_data &lt;- function(month) {
+
+  url &lt;- paste0(
+    &quot;https://api.msrc.microsoft.com/cvrf/v3.0/cvrf/&quot;,
+    month
   )
-}
-parse_entry(entries[1])</code></pre>
-<pre><code>## # A tibble: 1 × 8
-##   cve_id    vendor_product name_desc cwe   ransomware action date_added due_date
-##   &lt;chr&gt;     &lt;chr&gt;          &lt;chr&gt;     &lt;chr&gt; &lt;chr&gt;      &lt;chr&gt;  &lt;chr&gt;      &lt;chr&gt;   
-## 1 CVE-2026… Rejetto | HTT… Rejetto … CWE-… Unknown    Apply… 2026-11-30 2026-12…</code></pre>
-</div>
-<div id="scrape-every-page" class="section level1">
-<h1>scrape every page</h1>
-<pre class="r"><code>scrape_page &lt;- function(n) {
-  Sys.sleep(2)
-  read_html(url(paste0(base_url, &quot;?page=&quot;, n)), encoding = &quot;UTF-8&quot;) |&gt;
-    html_elements(&quot;.c-view__row&quot;) |&gt; map(parse_entry) |&gt; list_rbind()
-}
-kev_raw &lt;- map(0:(n_pages - 1), scrape_page, .progress = TRUE) |&gt; list_rbind()</code></pre>
-<pre><code>## ■ 1% | ETA: 4m ■■ 2% | ETA: 4m ■■ 3% | ETA: 4m ■■ 4% | ETA: 4m ■■■ 5% | ETA: 4m
-## ■■■ 7% | ETA: 4m ■■■ 8% | ETA: 4m ■■■■ 9% | ETA: 4m ■■■■ 10% | ETA: 4m ■■■■ 11%
-## | ETA: 4m ■■■■■ 12% | ETA: 4m ■■■■■ 13% | ETA: 4m ■■■■■ 14% | ETA: 4m ■■■■■■
-## 15% | ETA: 3m ■■■■■■ 16% | ETA: 3m ■■■■■■ 18% | ETA: 3m ■■■■■■■ 19% | ETA: 3m
-## ■■■■■■■ 20% | ETA: 3m ■■■■■■■ 21% | ETA: 3m ■■■■■■■■ 22% | ETA: 3m ■■■■■■■■ 23%
-## | ETA: 3m ■■■■■■■■ 24% | ETA: 3m ■■■■■■■■■ 25% | ETA: 3m ■■■■■■■■■ 26% | ETA:
-## 3m ■■■■■■■■■ 27% | ETA: 3m ■■■■■■■■■■ 29% | ETA: 3m ■■■■■■■■■■ 30% | ETA: 3m
-## ■■■■■■■■■■ 31% | ETA: 3m ■■■■■■■■■■■ 32% | ETA: 3m ■■■■■■■■■■■ 33% | ETA: 3m
-## ■■■■■■■■■■■ 34% | ETA: 3m ■■■■■■■■■■■■ 35% | ETA: 3m ■■■■■■■■■■■■ 36% | ETA: 3m
-## ■■■■■■■■■■■■ 37% | ETA: 3m ■■■■■■■■■■■■■ 38% | ETA: 3m ■■■■■■■■■■■■■ 40% | ETA:
-## 2m ■■■■■■■■■■■■■ 41% | ETA: 2m ■■■■■■■■■■■■■■ 42% | ETA: 2m ■■■■■■■■■■■■■■ 43%
-## | ETA: 2m ■■■■■■■■■■■■■■ 44% | ETA: 2m ■■■■■■■■■■■■■■■ 45% | ETA: 2m
-## ■■■■■■■■■■■■■■■ 46% | ETA: 2m ■■■■■■■■■■■■■■■ 47% | ETA: 2m ■■■■■■■■■■■■■■■■
-## 48% | ETA: 2m ■■■■■■■■■■■■■■■■ 49% | ETA: 2m ■■■■■■■■■■■■■■■■ 51% | ETA: 2m
-## ■■■■■■■■■■■■■■■■ 52% | ETA: 2m ■■■■■■■■■■■■■■■■■ 53% | ETA: 2m
-## ■■■■■■■■■■■■■■■■■ 54% | ETA: 2m ■■■■■■■■■■■■■■■■■ 55% | ETA: 2m
-## ■■■■■■■■■■■■■■■■■■ 56% | ETA: 2m ■■■■■■■■■■■■■■■■■■ 57% | ETA: 2m
-## ■■■■■■■■■■■■■■■■■■ 58% | ETA: 2m ■■■■■■■■■■■■■■■■■■■ 59% | ETA: 2m
-## ■■■■■■■■■■■■■■■■■■■ 60% | ETA: 2m ■■■■■■■■■■■■■■■■■■■ 62% | ETA: 2m
-## ■■■■■■■■■■■■■■■■■■■■ 63% | ETA: 2m ■■■■■■■■■■■■■■■■■■■■ 64% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■ 65% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■ 66% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■ 67% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■ 68% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■■ 69% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■ 70% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■■ 71% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■ 73% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■■■ 74% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■ 75% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■■■■ 76% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■■ 77% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■■■■ 78% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■■■ 79% | ETA: 1m
-## ■■■■■■■■■■■■■■■■■■■■■■■■■ 80% | ETA: 49s ■■■■■■■■■■■■■■■■■■■■■■■■■ 81% | ETA:
-## 46s ■■■■■■■■■■■■■■■■■■■■■■■■■■ 82% | ETA: 43s ■■■■■■■■■■■■■■■■■■■■■■■■■■ 84% |
-## ETA: 40s ■■■■■■■■■■■■■■■■■■■■■■■■■■ 85% | ETA: 38s ■■■■■■■■■■■■■■■■■■■■■■■■■■■
-## 86% | ETA: 35s ■■■■■■■■■■■■■■■■■■■■■■■■■■■ 87% | ETA: 32s
-## ■■■■■■■■■■■■■■■■■■■■■■■■■■■ 88% | ETA: 30s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 89% |
-## ETA: 27s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 90% | ETA: 24s
-## ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 91% | ETA: 22s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 92% |
-## ETA: 19s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 93% | ETA: 16s
-## ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 95% | ETA: 13s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 96%
-## | ETA: 11s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 97% | ETA: 8s
-## ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 98% | ETA: 5s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
-## 99% | ETA: 3s</code></pre>
-<pre class="r"><code>nrow(kev_raw)</code></pre>
-<pre><code>## [1] 1810</code></pre>
-<pre class="r"><code>official &lt;- read_csv(url(&quot;https://www.cisa.gov/sites/default/files/csv/known_exploited_vulnerabilities.csv&quot;))</code></pre>
-<pre><code>## Rows: 1810 Columns: 12
-## ── Column specification ────────────────────────────────────────────────────────
-## Delimiter: &quot;,&quot;
-## chr  (10): cveID, vendorProject, product, vulnerabilityName, shortDescriptio...
-## date  (2): dateAdded, dueDate
-## 
-## ℹ Use `spec()` to retrieve the full column specification for this data.
-## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-<pre class="r"><code>nrow(official)</code></pre>
-<pre><code>## [1] 1810</code></pre>
-<pre class="r"><code>missing &lt;- anti_join(official, kev_raw, by = c(&quot;cveID&quot; = &quot;cve_id&quot;))
-nrow(missing)</code></pre>
-<pre><code>## [1] 23</code></pre>
-<pre class="r"><code>missing |&gt; select(cveID, vendorProject, dateAdded)</code></pre>
-<pre><code>## # A tibble: 23 × 3
-##    cveID          vendorProject     dateAdded 
-##    &lt;chr&gt;          &lt;chr&gt;             &lt;date&gt;    
-##  1 CVE-2021-27137 DD-WRT            2026-07-21
-##  2 CVE-2026-20128 Cisco             2026-04-20
-##  3 CVE-2025-31277 Apple             2026-03-20
-##  4 CVE-2026-21385 Qualcomm          2026-03-03
-##  5 CVE-2026-21533 Microsoft         2026-02-10
-##  6 CVE-2026-21519 Microsoft         2026-02-10
-##  7 CVE-2026-21514 Microsoft         2026-02-10
-##  8 CVE-2025-31125 Vite              2026-01-22
-##  9 CVE-2025-6205  Dassault Systèmes 2025-10-28
-## 10 CVE-2013-3918  Microsoft         2025-10-06
-## # ℹ 13 more rows</code></pre>
-</div>
-<div id="add-cves-site-skipped" class="section level1">
-<h1>add CVEs site skipped</h1>
-<pre class="r"><code>extra &lt;- missing |&gt;
-  transmute(
-    cve_id         = cveID,
-    vendor_product = paste(vendorProject, product, sep = &quot; | &quot;),
-    name_desc      = paste(vulnerabilityName, shortDescription, sep = &quot;: &quot;),
-    cwe            = cwes,
-    ransomware     = knownRansomwareCampaignUse,
-    action         = requiredAction,
-    date_added     = as.character(dateAdded),
-    due_date       = as.character(dueDate)
+
+  response &lt;- RETRY(
+    &quot;GET&quot;,
+    url,
+    accept_json(),
+    times = 3
   )
-nrow(extra)</code></pre>
-<pre><code>## [1] 23</code></pre>
-<pre class="r"><code>kev_raw &lt;- kev_raw |&gt; mutate(source = &quot;scraped&quot;) |&gt;
-  bind_rows(extra |&gt; mutate(source = &quot;official_csv&quot;)) |&gt;
-  distinct(cve_id, .keep_all = TRUE)
-nrow(kev_raw)</code></pre>
-<pre><code>## [1] 1810</code></pre>
-<pre class="r"><code>count(kev_raw, source)</code></pre>
-<pre><code>## # A tibble: 2 × 2
-##   source           n
-##   &lt;chr&gt;        &lt;int&gt;
-## 1 official_csv    23
-## 2 scraped       1787</code></pre>
+
+  stop_for_status(response)
+
+  document &lt;- fromJSON(
+    content(
+      response,
+      as = &quot;text&quot;,
+      encoding = &quot;UTF-8&quot;
+    ),
+    simplifyVector = FALSE
+  )
+
+  message(
+    month, &quot;: &quot;,
+    length(document$Vulnerability),
+    &quot; vulnerability records retrieved&quot;
+  )
+
+  return(document)
+}
+
+msrc_documents &lt;- lapply(
+  msrc_months,
+  get_msrc_data
+)</code></pre>
+<pre><code>## 2025-Jan: 371 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Feb: 333 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Mar: 224 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Apr: 380 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-May: 361 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Jun: 233 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Jul: 544 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Aug: 298 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Sep: 406 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Oct: 435 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Nov: 196 vulnerability records retrieved</code></pre>
+<pre><code>## 2025-Dec: 358 vulnerability records retrieved</code></pre>
+<pre class="r"><code>names(msrc_documents) &lt;- msrc_months
+
+length(msrc_documents)</code></pre>
+<pre><code>## [1] 12</code></pre>
 </div>
-<div id="save-the-data" class="section level1">
-<h1>save the data</h1>
-<pre class="r"><code>write_csv(kev_raw, &quot;../data/raw/cisa_kev_raw.csv&quot;)</code></pre>
+<div id="inspect-monthly-advisory-coverage" class="section level1">
+<h1>6. Inspect Monthly Advisory Coverage</h1>
+<p>Count vulnerability records within each monthly Microsoft security
+advisory document.</p>
+<pre class="r"><code>msrc_monthly_summary &lt;- tibble(
+  advisory_month = names(msrc_documents),
+
+  vulnerability_records = sapply(
+    msrc_documents,
+    function(document) {
+      length(document$Vulnerability)
+    }
+  )
+)
+
+msrc_monthly_summary</code></pre>
+<pre><code>## # A tibble: 12 × 2
+##    advisory_month vulnerability_records
+##    &lt;chr&gt;                          &lt;int&gt;
+##  1 2025-Jan                         371
+##  2 2025-Feb                         333
+##  3 2025-Mar                         224
+##  4 2025-Apr                         380
+##  5 2025-May                         361
+##  6 2025-Jun                         233
+##  7 2025-Jul                         544
+##  8 2025-Aug                         298
+##  9 2025-Sep                         406
+## 10 2025-Oct                         435
+## 11 2025-Nov                         196
+## 12 2025-Dec                         358</code></pre>
+<pre class="r"><code>sum(msrc_monthly_summary$vulnerability_records)</code></pre>
+<pre><code>## [1] 4139</code></pre>
 </div>
-<div id="part-2-clean-and-validate" class="section level1">
-<h1>part 2: clean and validate</h1>
+<div id="save-raw-microsoft-advisory-data" class="section level1">
+<h1>7. Save Raw Microsoft Advisory Data</h1>
+<p>Preserve the original monthly advisory documents for reproducibility
+and validation.</p>
+<pre class="r"><code>project_root &lt;- rprojroot::find_root(
+  rprojroot::is_git_root
+)
+
+raw_dir &lt;- file.path(project_root, &quot;data&quot;, &quot;raw&quot;)
+
+processed_dir &lt;- file.path(
+  project_root, &quot;data&quot;, &quot;processed&quot;
+)
+
+saveRDS(
+  msrc_documents,
+  file.path(raw_dir, &quot;msrc_raw_2025.rds&quot;)
+)
+
+write_csv(
+  msrc_monthly_summary,
+  file.path(processed_dir, &quot;msrc_monthly_summary.csv&quot;)
+)</code></pre>
 </div>
-<div id="clean-the-data" class="section level1">
-<h1>clean the data</h1>
-<pre class="r"><code>kev &lt;- kev_raw |&gt;
-  mutate(across(everything(), str_squish)) |&gt;
-  separate_wider_delim(vendor_product, delim = &quot; | &quot;, names = c(&quot;vendor&quot;, &quot;product&quot;),
-                       too_many = &quot;merge&quot;, too_few = &quot;align_start&quot;) |&gt;
+<div id="identify-unique-microsoft-vulnerabilities" class="section level1">
+<h1>8. Identify Unique Microsoft Vulnerabilities</h1>
+<p>Combine vulnerability records across all monthly documents and
+examine duplicate CVE identifiers.</p>
+<pre class="r"><code>msrc_all_vulnerabilities &lt;- bind_rows(
+  lapply(names(msrc_documents), function(month) {
+
+    vulnerabilities &lt;-
+      msrc_documents[[month]]$Vulnerability
+
+    tibble(
+      advisory_month = month,
+
+      cve_id = vapply(
+        vulnerabilities,
+        function(v) {
+          if (is.null(v$CVE)) {
+            NA_character_
+          } else {
+            v$CVE
+          }
+        },
+        character(1)
+      ),
+
+      vulnerability_record = vulnerabilities
+    )
+  })
+)
+
+msrc_all_vulnerabilities &lt;-
+  msrc_all_vulnerabilities %&gt;%
   mutate(
-    vulnerability_name = str_extract(name_desc, &quot;^.*?(?=: )&quot;),
-    description        = str_remove(name_desc, &quot;^.*?: &quot;),
-    cve_id             = str_to_upper(cve_id),
-    date_added         = ymd(date_added),
-    due_date           = ymd(due_date),
-    remediation_days   = as.integer(due_date - date_added),
-    known_ransomware   = ransomware == &quot;Known&quot;,
-    cwe                = na_if(cwe, &quot;&quot;),
-    primary_cwe        = str_extract(cwe, &quot;CWE-\\d+&quot;),
-    cve_year           = as.integer(str_sub(cve_id, 5, 8)),
-    year_added         = year(date_added),
-    in_kev             = TRUE
-  ) |&gt;
-  select(-name_desc) |&gt;
-  distinct(cve_id, .keep_all = TRUE)
-glimpse(kev)</code></pre>
-<pre><code>## Rows: 1,810
-## Columns: 17
-## $ cve_id             &lt;chr&gt; &quot;CVE-2026-61500&quot;, &quot;CVE-2026-125160&quot;, &quot;CVE-2026-1367…
-## $ vendor             &lt;chr&gt; &quot;Rejetto&quot;, &quot;TYPO3&quot;, &quot;Drupal&quot;, &quot;OSGeo&quot;, &quot;OSGeo&quot;, &quot;Mi…
-## $ product            &lt;chr&gt; &quot;HTTP File Server (HFS)&quot;, &quot;TYPO3 CMS&quot;, &quot;Core&quot;, &quot;Geo…
-## $ cwe                &lt;chr&gt; &quot;CWE-338&quot;, &quot;CWE-209&quot;, &quot;CWE-754&quot;, &quot;CWE-863&quot;, &quot;s: CWE…
-## $ ransomware         &lt;chr&gt; &quot;Unknown&quot;, &quot;Unknown&quot;, &quot;Unknown&quot;, &quot;Unknown&quot;, &quot;Unknow…
-## $ action             &lt;chr&gt; &quot;Apply mitigations in accordance with vendor instru…
-## $ date_added         &lt;date&gt; 2026-11-30, 2026-11-30, 2026-11-27, 2026-11-27, 20…
-## $ due_date           &lt;date&gt; 2026-12-03, 2026-12-14, 2026-11-30, 2026-11-30, 20…
-## $ source             &lt;chr&gt; &quot;scraped&quot;, &quot;scraped&quot;, &quot;scraped&quot;, &quot;scraped&quot;, &quot;scrape…
-## $ vulnerability_name &lt;chr&gt; &quot;Rejetto HTTP File Server (HFS) Use of Cryptographi…
-## $ description        &lt;chr&gt; &quot;Rejetto HTTP File Server (HFS) contains a use of c…
-## $ remediation_days   &lt;int&gt; 3, 14, 3, 3, 3, 3, 3, 14, 3, 3, 3, 3, 14, 3, 3, 3, …
-## $ known_ransomware   &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
-## $ primary_cwe        &lt;chr&gt; &quot;CWE-338&quot;, &quot;CWE-209&quot;, &quot;CWE-754&quot;, &quot;CWE-863&quot;, &quot;CWE-91…
-## $ cve_year           &lt;int&gt; 2026, 2026, 2026, 2026, 2026, 2026, 2026, 2026, 202…
-## $ year_added         &lt;dbl&gt; 2026, 2026, 2026, 2026, 2026, 2026, 2026, 2026, 202…
-## $ in_kev             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRU…</code></pre>
-</div>
-<div id="check-vendor-spellings" class="section level1">
-<h1>check vendor spellings</h1>
-<pre class="r"><code>kev |&gt; mutate(key = str_to_lower(vendor)) |&gt;
-  group_by(key) |&gt; filter(n_distinct(vendor) &gt; 1) |&gt; distinct(vendor)</code></pre>
-<pre><code>## # A tibble: 0 × 2
-## # Groups:   key [0]
-## # ℹ 2 variables: key &lt;chr&gt;, vendor &lt;chr&gt;</code></pre>
-</div>
-<div id="validation-table" class="section level1">
-<h1>validation table</h1>
-<pre class="r"><code>validation &lt;- tibble(
-  check = c(&quot;Rows missing vs site total&quot;, &quot;CVEs missing vs official CISA file&quot;,
-            &quot;Bad CVE ID format&quot;, &quot;Missing vendor or product&quot;, &quot;Missing vulnerability name&quot;,
-            &quot;Date added missing&quot;, &quot;Due date missing&quot;, &quot;Due date before date added&quot;,
-            &quot;Ransomware not Known/Unknown&quot;, &quot;CVE year after year added&quot;,
-            &quot;No CWE listed (info only)&quot;),
-  problems = c(total - nrow(kev),
-               nrow(anti_join(official, kev, by = c(&quot;cveID&quot; = &quot;cve_id&quot;))),
-               sum(!str_detect(kev$cve_id, &quot;^CVE-\\d{4}-\\d{4,}$&quot;)),
-               sum(is.na(kev$vendor) | is.na(kev$product)),
-               sum(is.na(kev$vulnerability_name)),
-               sum(is.na(kev$date_added)), sum(is.na(kev$due_date)),
-               sum(kev$remediation_days &lt; 0, na.rm = TRUE),
-               sum(!kev$ransomware %in% c(&quot;Known&quot;, &quot;Unknown&quot;)),
-               sum(kev$cve_year &gt; kev$year_added, na.rm = TRUE),
-               sum(is.na(kev$cwe))))
-validation</code></pre>
-<pre><code>## # A tibble: 11 × 2
-##    check                              problems
-##    &lt;chr&gt;                                 &lt;int&gt;
-##  1 Rows missing vs site total                0
-##  2 CVEs missing vs official CISA file        0
-##  3 Bad CVE ID format                         0
-##  4 Missing vendor or product                 0
-##  5 Missing vulnerability name                0
-##  6 Date added missing                        0
-##  7 Due date missing                          0
-##  8 Due date before date added                0
-##  9 Ransomware not Known/Unknown              0
-## 10 CVE year after year added                 0
-## 11 No CWE listed (info only)               175</code></pre>
-</div>
-<div id="summary" class="section level1">
-<h1>summary</h1>
-<pre class="r"><code>kev |&gt; summarise(cves = n(), vendors = n_distinct(vendor),
-                 pct_ransomware = mean(known_ransomware) * 100,
-                 median_days_to_fix = median(remediation_days))</code></pre>
+    cve_id = toupper(trimws(cve_id))
+  )
+
+msrc_coverage &lt;- msrc_all_vulnerabilities %&gt;%
+  summarise(
+    total_records = n(),
+
+    unique_cves = n_distinct(
+      cve_id,
+      na.rm = TRUE
+    ),
+
+    duplicate_records = sum(
+      duplicated(cve_id) &amp; !is.na(cve_id)
+    ),
+
+    missing_identifiers = sum(
+      is.na(cve_id) | cve_id == &quot;&quot;
+    )
+  )
+
+print(msrc_coverage, width = Inf)</code></pre>
 <pre><code>## # A tibble: 1 × 4
-##    cves vendors pct_ransomware median_days_to_fix
-##   &lt;int&gt;   &lt;int&gt;          &lt;dbl&gt;              &lt;dbl&gt;
-## 1  1810     304             20                 21</code></pre>
-<pre class="r"><code>kev |&gt; count(vendor, sort = TRUE) |&gt; head(10)</code></pre>
-<pre><code>## # A tibble: 10 × 2
-##    vendor        n
-##    &lt;chr&gt;     &lt;int&gt;
-##  1 Microsoft   391
-##  2 Cisco       104
-##  3 Apple        96
-##  4 Adobe        83
-##  5 Google       77
-##  6 Oracle       46
-##  7 Apache       43
-##  8 Ivanti       38
-##  9 Fortinet     32
-## 10 Linux        32</code></pre>
+##   total_records unique_cves duplicate_records missing_identifiers
+##           &lt;int&gt;       &lt;int&gt;             &lt;int&gt;               &lt;int&gt;
+## 1          4139        4128                11                   0</code></pre>
 </div>
-<div id="save-clean-data" class="section level1">
-<h1>save clean data</h1>
-<pre class="r"><code>write_csv(kev, &quot;../data/processed/cisa_kev_clean.csv&quot;)
-write_csv(validation, &quot;../data/processed/cisa_kev_validation.csv&quot;)</code></pre>
+<div id="examine-duplicate-vulnerabilities" class="section level1">
+<h1>9. Examine Duplicate Vulnerabilities</h1>
+<p>Identify CVE identifiers that appear in multiple Microsoft advisory
+documents before determining how repeated records should be handled.</p>
+<pre class="r"><code>msrc_duplicates &lt;- msrc_all_vulnerabilities %&gt;%
+  group_by(cve_id) %&gt;%
+  filter(n() &gt; 1) %&gt;%
+  ungroup() %&gt;%
+  select(cve_id, advisory_month) %&gt;%
+  arrange(cve_id, advisory_month)
+
+print(msrc_duplicates, n = Inf)</code></pre>
+<pre><code>## # A tibble: 22 × 2
+##    cve_id         advisory_month
+##    &lt;chr&gt;          &lt;chr&gt;         
+##  1 CVE-2023-26819 2025-Apr      
+##  2 CVE-2023-26819 2025-Aug      
+##  3 CVE-2023-52971 2025-Jul      
+##  4 CVE-2023-52971 2025-Mar      
+##  5 CVE-2023-53034 2025-Apr      
+##  6 CVE-2023-53034 2025-Jul      
+##  7 CVE-2025-11215 2025-Nov      
+##  8 CVE-2025-11215 2025-Oct      
+##  9 CVE-2025-11219 2025-Nov      
+## 10 CVE-2025-11219 2025-Oct      
+## 11 CVE-2025-12428 2025-Nov      
+## 12 CVE-2025-12428 2025-Oct      
+## 13 CVE-2025-12429 2025-Nov      
+## 14 CVE-2025-12429 2025-Oct      
+## 15 CVE-2025-12432 2025-Nov      
+## 16 CVE-2025-12432 2025-Oct      
+## 17 CVE-2025-12433 2025-Nov      
+## 18 CVE-2025-12433 2025-Oct      
+## 19 CVE-2025-12441 2025-Nov      
+## 20 CVE-2025-12441 2025-Oct      
+## 21 CVE-2025-38501 2025-Aug      
+## 22 CVE-2025-38501 2025-Aug</code></pre>
+</div>
+<div id="prepare-narrative-text-for-llm-extraction" class="section level1">
+<h1>10. Prepare Narrative Text for LLM Extraction</h1>
+<p>Extract vulnerability titles and narrative notes from the original
+Microsoft advisory records.</p>
+<pre class="r"><code>extract_notes &lt;- function(vulnerability) {
+
+  notes &lt;- vapply(
+    vulnerability$Notes,
+    function(note) {
+
+      if (is.null(note$Value)) {
+        return(&quot;&quot;)
+      }
+
+      paste(note$Title, note$Value, sep = &quot;: &quot;)
+    },
+    character(1)
+  )
+
+  paste(notes[nzchar(notes)], collapse = &quot;\n&quot;)
+}
+
+msrc_narrative &lt;- msrc_all_vulnerabilities %&gt;%
+  mutate(
+    msrc_title = vapply(
+      vulnerability_record,
+      function(v) {
+        if (is.null(v$Title$Value)) {
+          NA_character_
+        } else {
+          v$Title$Value
+        }
+      },
+      character(1)
+    ),
+
+    narrative_text = vapply(
+      vulnerability_record,
+      extract_notes,
+      character(1)
+    ),
+
+    narrative_text = gsub(
+      &quot;&lt;[^&gt;]+&gt;&quot;, &quot; &quot;, narrative_text
+    ),
+
+    narrative_text = trimws(narrative_text)
+  ) %&gt;%
+  select(
+    cve_id,
+    advisory_month,
+    msrc_title,
+    narrative_text
+  )
+
+dim(msrc_narrative)</code></pre>
+<pre><code>## [1] 4139    4</code></pre>
+<pre class="r"><code>sum(nchar(msrc_narrative$narrative_text) &gt; 0)</code></pre>
+<pre><code>## [1] 4139</code></pre>
+<pre class="r"><code>print(head(msrc_narrative, 3), width = Inf)</code></pre>
+<pre><code>## # A tibble: 3 × 4
+##   cve_id         advisory_month
+##   &lt;chr&gt;          &lt;chr&gt;         
+## 1 CVE-2022-49043 2025-Jan      
+## 2 CVE-2024-10846 2025-Jan      
+## 3 CVE-2024-11187 2025-Jan      
+##   msrc_title                                                                    
+##   &lt;chr&gt;                                                                         
+## 1 xmlXIncludeAddNode in xinclude.c in libxml2 before 2.11.0 has a use-after-fre…
+## 2 Excessive Platform Resource Consumption within a Loop when unmarshalling Comp…
+## 3 Many records in the additional section cause CPU exhaustion                   
+##   narrative_text                                                                
+##   &lt;chr&gt;                                                                         
+## 1 &quot;FAQ:   Is Azure Linux the only Microsoft product that includes this open-sou…
+## 2 &quot;FAQ:   Is Azure Linux the only Microsoft product that includes this open-sou…
+## 3 &quot;FAQ:   Is Azure Linux the only Microsoft product that includes this open-sou…</code></pre>
+<pre class="r"><code>cat(msrc_narrative$narrative_text[1])</code></pre>
+<pre><code>## FAQ:   Is Azure Linux the only Microsoft product that includes this open-source library and is therefore potentially affected by this vulnerability?  
+##  One of the main benefits to our customers who choose to use the Azure Linux distro is the commitment to keep it up to date with the most recent and most secure versions of the open source libraries with which the distro is composed. Microsoft is committed to transparency in this work which is why we began publishing CSAF/VEX in October 2025.  See  this blog  post for more information. If impact to additional products is identified, we will update the CVE to reflect this. 
+## 
+## Mariner: Mariner
+## mitre: mitre
+## Customer Action Required: Yes</code></pre>
+</div>
+<div id="consolidate-duplicate-vulnerabilities" class="section level1">
+<h1>11. Consolidate Duplicate Vulnerabilities</h1>
+<p>Combine narrative information for repeated CVE identifiers while
+preserving distinct advisory text. This ensures one observation per
+vulnerability.</p>
+<pre class="r"><code>msrc_unique &lt;- msrc_narrative %&gt;%
+  group_by(cve_id) %&gt;%
+  summarise(
+    advisory_months = paste(
+      unique(advisory_month),
+      collapse = &quot;; &quot;
+    ),
+
+    msrc_title = paste(
+      unique(na.omit(msrc_title)),
+      collapse = &quot;; &quot;
+    ),
+
+    narrative_text = paste(
+      unique(narrative_text),
+      collapse = &quot;\n\n&quot;
+    ),
+
+    advisory_count = n(),
+
+    .groups = &quot;drop&quot;
+  ) %&gt;%
+  mutate(
+    msrc_source_url = paste0(
+      &quot;https://msrc.microsoft.com/update-guide/vulnerability/&quot;,
+      cve_id
+    )
+  )
+
+dim(msrc_unique)</code></pre>
+<pre><code>## [1] 4128    6</code></pre>
+<pre class="r"><code>sum(duplicated(msrc_unique$cve_id))</code></pre>
+<pre><code>## [1] 0</code></pre>
+<pre class="r"><code>head(msrc_unique)</code></pre>
+<pre><code>## # A tibble: 6 × 6
+##   cve_id         advisory_months msrc_title        narrative_text advisory_count
+##   &lt;chr&gt;          &lt;chr&gt;           &lt;chr&gt;             &lt;chr&gt;                   &lt;int&gt;
+## 1 CVE-2011-10034 2025-Nov        IRAI AUTOMGEN &lt;=… &quot;Mariner: Mar…              1
+## 2 CVE-2015-3310  2025-Aug        Buffer overflow … &quot;FAQ:   Is Az…              1
+## 3 CVE-2016-9535  2025-Oct        MITRE CVE-2016-9… &quot;Description:…              1
+## 4 CVE-2021-47645 2025-Feb        media: staging: … &quot;Mariner: Mar…              1
+## 5 CVE-2021-47658 2025-Feb        drm/amd/pm: fix … &quot;FAQ:   Is Az…              1
+## 6 CVE-2022-1804  2025-Mar        Accountsservice … &quot;Mariner: Mar…              1
+## # ℹ 1 more variable: msrc_source_url &lt;chr&gt;</code></pre>
+</div>
+<div id="prepare-remediation-information" class="section level1">
+<h1>12. Prepare Remediation Information</h1>
+<p>Extract available remediation descriptions, update information, and
+restart requirements from the original Microsoft advisory records.</p>
+<pre class="r"><code>extract_remediation &lt;- function(vulnerability) {
+
+  text &lt;- vapply(
+    vulnerability$Remediations,
+    function(r) {
+
+      values &lt;- c(
+        r$Description$Value,
+        r$SubType,
+        r$RestartRequired$Value,
+        r$FixedBuild
+      )
+
+      paste(values, collapse = &quot; | &quot;)
+    },
+    character(1)
+  )
+
+  paste(unique(text[nzchar(text)]),
+        collapse = &quot;\n&quot;)
+}
+
+msrc_remediation &lt;- msrc_all_vulnerabilities %&gt;%
+  mutate(
+    remediation_text = vapply(
+      vulnerability_record,
+      extract_remediation,
+      character(1)
+    )
+  ) %&gt;%
+  group_by(cve_id) %&gt;%
+  summarise(
+    remediation_text = paste(
+      unique(remediation_text),
+      collapse = &quot;\n&quot;
+    ),
+    .groups = &quot;drop&quot;
+  )
+
+msrc_extraction_input &lt;- msrc_unique %&gt;%
+  left_join(
+    msrc_remediation,
+    by = &quot;cve_id&quot;
+  )
+
+dim(msrc_extraction_input)</code></pre>
+<pre><code>## [1] 4128    7</code></pre>
+<pre class="r"><code>sum(nzchar(
+  msrc_extraction_input$remediation_text
+))</code></pre>
+<pre><code>## [1] 3557</code></pre>
+<pre class="r"><code>head(msrc_extraction_input)</code></pre>
+<pre><code>## # A tibble: 6 × 7
+##   cve_id         advisory_months msrc_title        narrative_text advisory_count
+##   &lt;chr&gt;          &lt;chr&gt;           &lt;chr&gt;             &lt;chr&gt;                   &lt;int&gt;
+## 1 CVE-2011-10034 2025-Nov        IRAI AUTOMGEN &lt;=… &quot;Mariner: Mar…              1
+## 2 CVE-2015-3310  2025-Aug        Buffer overflow … &quot;FAQ:   Is Az…              1
+## 3 CVE-2016-9535  2025-Oct        MITRE CVE-2016-9… &quot;Description:…              1
+## 4 CVE-2021-47645 2025-Feb        media: staging: … &quot;Mariner: Mar…              1
+## 5 CVE-2021-47658 2025-Feb        drm/amd/pm: fix … &quot;FAQ:   Is Az…              1
+## 6 CVE-2022-1804  2025-Mar        Accountsservice … &quot;Mariner: Mar…              1
+## # ℹ 2 more variables: msrc_source_url &lt;chr&gt;, remediation_text &lt;chr&gt;</code></pre>
+</div>
+<div id="export-prepared-narrative-data" class="section level1">
+<h1>13. Export Prepared Narrative Data</h1>
+<p>Save the consolidated vulnerability titles, narrative advisory text,
+and remediation information for structured LLM extraction.</p>
+<pre class="r"><code>write_csv(
+  msrc_extraction_input,
+  file.path(
+    processed_dir,
+    &quot;msrc_extraction_input.csv&quot;
+  )
+)
+
+write_csv(
+  msrc_coverage,
+  file.path(
+    processed_dir,
+    &quot;msrc_coverage_summary.csv&quot;
+  )
+)
+
+write_csv(
+  msrc_duplicates,
+  file.path(
+    processed_dir,
+    &quot;msrc_duplicates.csv&quot;
+  )
+)</code></pre>
+</div>
+<div id="examine-potential-extraction-population" class="section level1">
+<h1>14. Examine Potential Extraction Population</h1>
+<p>Count vulnerabilities by CVE identifier year. Identifier year is used
+for preliminary exploration, not as a substitute for the NVD publication
+date.</p>
+<pre class="r"><code>msrc_year_summary &lt;- msrc_extraction_input %&gt;%
+  mutate(
+    cve_year = as.integer(
+      substr(cve_id, 5, 8)
+    )
+  ) %&gt;%
+  count(cve_year, name = &quot;vulnerabilities&quot;) %&gt;%
+  arrange(desc(cve_year))
+
+print(msrc_year_summary, n = Inf)</code></pre>
+<pre><code>## # A tibble: 8 × 2
+##   cve_year vulnerabilities
+##      &lt;int&gt;           &lt;int&gt;
+## 1     2025            3686
+## 2     2024             243
+## 3     2023              83
+## 4     2022             111
+## 5     2021               2
+## 6     2016               1
+## 7     2015               1
+## 8     2011               1</code></pre>
+<pre class="r"><code>msrc_2025_candidates &lt;- msrc_extraction_input %&gt;%
+  filter(substr(cve_id, 5, 8) == &quot;2025&quot;)
+
+nrow(msrc_2025_candidates)</code></pre>
+<pre><code>## [1] 3686</code></pre>
+</div>
+<div id="llm-structured-extraction-methodology" class="section level1">
+<h1>15. LLM Structured Extraction Methodology</h1>
+<p>ChatGPT is used to convert narrative Microsoft security advisory
+information into standardized variables that support cybersecurity risk
+management analysis.</p>
+<p>The extraction focuses on security impacts, mitigation availability,
+workaround availability, customer action, restart requirements, and
+remediation guidance.</p>
+<p>Extraction Rules:</p>
+<ol style="list-style-type: decimal">
+<li>Use only the supplied Microsoft advisory content.</li>
+<li>Do not invent missing information.</li>
+<li>Classify undocumented information as Unknown.</li>
+<li>Preserve the original CVE identifier.</li>
+<li>Provide supporting evidence for extracted information.</li>
+<li>Distinguish security updates from alternative mitigations and
+workarounds.</li>
+<li>Identify conflicting or conditional restart requirements.</li>
+<li>Return results in a consistent structured format.</li>
+<li>Validate extracted results against the original text.</li>
+</ol>
+</div>
+<div id="select-pilot-extraction-sample" class="section level1">
+<h1>16. Select Pilot Extraction Sample</h1>
+<p>Select a reproducible random sample of 50 vulnerabilities with CVE
+identifiers assigned in 2025.</p>
+<p>This sample is used to evaluate the structured extraction method
+before expanding the analysis.</p>
+<pre class="r"><code>set.seed(401)
+
+msrc_llm_sample &lt;- msrc_2025_candidates %&gt;%
+  arrange(cve_id) %&gt;%
+  slice_sample(n = 50)
+
+write_csv(
+  msrc_llm_sample,
+  file.path(
+    processed_dir,
+    &quot;msrc_llm_sample.csv&quot;
+  )
+)
+
+dim(msrc_llm_sample)</code></pre>
+<pre><code>## [1] 50  7</code></pre>
+</div>
+<div id="import-llm-structured-extraction-results" class="section level1">
+<h1>17. Import LLM Structured Extraction Results</h1>
+<p>Import the structured extraction results generated using ChatGPT from
+the reproducible sample of 50 Microsoft vulnerability advisories.</p>
+<pre class="r"><code>msrc_llm_raw &lt;- read_csv(
+  file.path(
+    processed_dir,
+    &quot;msrc_llm_extracted.csv&quot;
+  ),
+  show_col_types = FALSE
+)
+
+dim(msrc_llm_raw)</code></pre>
+<pre><code>## [1] 50 11</code></pre>
+<pre class="r"><code>names(msrc_llm_raw)</code></pre>
+<pre><code>##  [1] &quot;cve_id&quot;                        &quot;msrc_title&quot;                   
+##  [3] &quot;msrc_impact_type&quot;              &quot;msrc_mitigation_available&quot;    
+##  [5] &quot;msrc_workaround_available&quot;     &quot;msrc_customer_action_required&quot;
+##  [7] &quot;msrc_restart_required&quot;         &quot;msrc_remediation_summary&quot;     
+##  [9] &quot;msrc_evidence&quot;                 &quot;msrc_extraction_status&quot;       
+## [11] &quot;msrc_source_url&quot;</code></pre>
+<pre class="r"><code>str(msrc_llm_raw)</code></pre>
+<pre><code>## spc_tbl_ [50 × 11] (S3: spec_tbl_df/tbl_df/tbl/data.frame)
+##  $ cve_id                       : chr [1:50] &quot;CVE-2025-38136&quot; &quot;CVE-2025-8854&quot; &quot;CVE-2025-34297&quot; &quot;CVE-2025-13634&quot; ...
+##  $ msrc_title                   : chr [1:50] &quot;usb: renesas_usbhs: Reorder clock handling and power management in probe&quot; &quot;bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF)&quot; &quot;KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc&quot; &quot;Chromium: CVE-2025-13634 Inappropriate implementation in Downloads&quot; ...
+##  $ msrc_impact_type             : chr [1:50] &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; ...
+##  $ msrc_mitigation_available    : chr [1:50] &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; ...
+##  $ msrc_workaround_available    : chr [1:50] &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; ...
+##  $ msrc_customer_action_required: chr [1:50] &quot;Yes&quot; &quot;Yes&quot; &quot;Yes&quot; &quot;Yes&quot; ...
+##  $ msrc_restart_required        : chr [1:50] &quot;No&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;No&quot; ...
+##  $ msrc_remediation_summary     : chr [1:50] &quot;Apply the applicable security updates listed in the advisory.&quot; &quot;Apply the applicable security updates listed in the advisory.&quot; &quot;Apply the applicable security updates listed in the advisory.&quot; &quot;Update Microsoft Edge to the documented fixed release.&quot; ...
+##  $ msrc_evidence                : chr [1:50] &quot;usb: renesas_usbhs: Reorder clock handling and power management in probe\nCustomer Action Required: Yes\nCBL-Ma&quot;| __truncated__ &quot;bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF)\nCustomer Action Required: Yes\nRele&quot;| __truncated__ &quot;KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc\nCustomer Action Required: Yes\nRelease Notes &quot;| __truncated__ &quot;Chromium: CVE-2025-13634 Inappropriate implementation in Downloads\nCustomer Action Required: Yes\nRelease Note&quot;| __truncated__ ...
+##  $ msrc_extraction_status       : chr [1:50] &quot;Extracted&quot; &quot;Extracted&quot; &quot;Extracted&quot; &quot;Extracted&quot; ...
+##  $ msrc_source_url              : chr [1:50] &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38136&quot; &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8854&quot; &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-34297&quot; &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13634&quot; ...
+##  - attr(*, &quot;spec&quot;)=
+##   .. cols(
+##   ..   cve_id = col_character(),
+##   ..   msrc_title = col_character(),
+##   ..   msrc_impact_type = col_character(),
+##   ..   msrc_mitigation_available = col_character(),
+##   ..   msrc_workaround_available = col_character(),
+##   ..   msrc_customer_action_required = col_character(),
+##   ..   msrc_restart_required = col_character(),
+##   ..   msrc_remediation_summary = col_character(),
+##   ..   msrc_evidence = col_character(),
+##   ..   msrc_extraction_status = col_character(),
+##   ..   msrc_source_url = col_character()
+##   .. )
+##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x7fdc4072ad70&gt;</code></pre>
+<pre class="r"><code>head(msrc_llm_raw)</code></pre>
+<pre><code>## # A tibble: 6 × 11
+##   cve_id         msrc_title              msrc_impact_type msrc_mitigation_avai…¹
+##   &lt;chr&gt;          &lt;chr&gt;                   &lt;chr&gt;            &lt;chr&gt;                 
+## 1 CVE-2025-38136 usb: renesas_usbhs: Re… Unknown          Unknown               
+## 2 CVE-2025-8854  bullet3 VHACD utility:… Unknown          Unknown               
+## 3 CVE-2025-34297 KissFFT Integer Overfl… Unknown          Unknown               
+## 4 CVE-2025-13634 Chromium: CVE-2025-136… Unknown          Unknown               
+## 5 CVE-2025-39797 xfrm: Duplicate SPI Ha… Unknown          Unknown               
+## 6 CVE-2025-21764 ndisc: use RCU protect… Unknown          Unknown               
+## # ℹ abbreviated name: ¹​msrc_mitigation_available
+## # ℹ 7 more variables: msrc_workaround_available &lt;chr&gt;,
+## #   msrc_customer_action_required &lt;chr&gt;, msrc_restart_required &lt;chr&gt;,
+## #   msrc_remediation_summary &lt;chr&gt;, msrc_evidence &lt;chr&gt;,
+## #   msrc_extraction_status &lt;chr&gt;, msrc_source_url &lt;chr&gt;</code></pre>
+</div>
+<div id="clean-llm-extraction-results" class="section level1">
+<h1>18. Clean LLM Extraction Results</h1>
+<p>Standardize CVE identifiers, remove unnecessary whitespace, and
+retain consistent categorical values.</p>
+<p>Unknown values are preserved because missing advisory information
+should not be interpreted as evidence that a mitigation or workaround
+does not exist.</p>
+<pre class="r"><code>msrc_llm_clean &lt;- msrc_llm_raw %&gt;%
+  mutate(
+    across(where(is.character), trimws),
+    cve_id = toupper(cve_id)
+  )
+
+dim(msrc_llm_clean)</code></pre>
+<pre><code>## [1] 50 11</code></pre>
+<pre class="r"><code>str(msrc_llm_clean)</code></pre>
+<pre><code>## tibble [50 × 11] (S3: tbl_df/tbl/data.frame)
+##  $ cve_id                       : chr [1:50] &quot;CVE-2025-38136&quot; &quot;CVE-2025-8854&quot; &quot;CVE-2025-34297&quot; &quot;CVE-2025-13634&quot; ...
+##  $ msrc_title                   : chr [1:50] &quot;usb: renesas_usbhs: Reorder clock handling and power management in probe&quot; &quot;bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF)&quot; &quot;KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc&quot; &quot;Chromium: CVE-2025-13634 Inappropriate implementation in Downloads&quot; ...
+##  $ msrc_impact_type             : chr [1:50] &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; ...
+##  $ msrc_mitigation_available    : chr [1:50] &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; ...
+##  $ msrc_workaround_available    : chr [1:50] &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;Unknown&quot; ...
+##  $ msrc_customer_action_required: chr [1:50] &quot;Yes&quot; &quot;Yes&quot; &quot;Yes&quot; &quot;Yes&quot; ...
+##  $ msrc_restart_required        : chr [1:50] &quot;No&quot; &quot;Unknown&quot; &quot;Unknown&quot; &quot;No&quot; ...
+##  $ msrc_remediation_summary     : chr [1:50] &quot;Apply the applicable security updates listed in the advisory.&quot; &quot;Apply the applicable security updates listed in the advisory.&quot; &quot;Apply the applicable security updates listed in the advisory.&quot; &quot;Update Microsoft Edge to the documented fixed release.&quot; ...
+##  $ msrc_evidence                : chr [1:50] &quot;usb: renesas_usbhs: Reorder clock handling and power management in probe\nCustomer Action Required: Yes\nCBL-Ma&quot;| __truncated__ &quot;bullet3 VHACD utility: stack-based buffer overflow in OFF parser (LoadOFF)\nCustomer Action Required: Yes\nRele&quot;| __truncated__ &quot;KissFFT Integer Overflow Heap Buffer Overflow via kiss_fft_alloc\nCustomer Action Required: Yes\nRelease Notes &quot;| __truncated__ &quot;Chromium: CVE-2025-13634 Inappropriate implementation in Downloads\nCustomer Action Required: Yes\nRelease Note&quot;| __truncated__ ...
+##  $ msrc_extraction_status       : chr [1:50] &quot;Extracted&quot; &quot;Extracted&quot; &quot;Extracted&quot; &quot;Extracted&quot; ...
+##  $ msrc_source_url              : chr [1:50] &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-38136&quot; &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-8854&quot; &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-34297&quot; &quot;https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-13634&quot; ...</code></pre>
+<pre class="r"><code>head(msrc_llm_clean)</code></pre>
+<pre><code>## # A tibble: 6 × 11
+##   cve_id         msrc_title              msrc_impact_type msrc_mitigation_avai…¹
+##   &lt;chr&gt;          &lt;chr&gt;                   &lt;chr&gt;            &lt;chr&gt;                 
+## 1 CVE-2025-38136 usb: renesas_usbhs: Re… Unknown          Unknown               
+## 2 CVE-2025-8854  bullet3 VHACD utility:… Unknown          Unknown               
+## 3 CVE-2025-34297 KissFFT Integer Overfl… Unknown          Unknown               
+## 4 CVE-2025-13634 Chromium: CVE-2025-136… Unknown          Unknown               
+## 5 CVE-2025-39797 xfrm: Duplicate SPI Ha… Unknown          Unknown               
+## 6 CVE-2025-21764 ndisc: use RCU protect… Unknown          Unknown               
+## # ℹ abbreviated name: ¹​msrc_mitigation_available
+## # ℹ 7 more variables: msrc_workaround_available &lt;chr&gt;,
+## #   msrc_customer_action_required &lt;chr&gt;, msrc_restart_required &lt;chr&gt;,
+## #   msrc_remediation_summary &lt;chr&gt;, msrc_evidence &lt;chr&gt;,
+## #   msrc_extraction_status &lt;chr&gt;, msrc_source_url &lt;chr&gt;</code></pre>
+</div>
+<div id="validate-llm-extraction-results" class="section level1">
+<h1>19. Validate LLM Extraction Results</h1>
+<p>Validate identifier completeness, duplicate records, sample coverage,
+and categorical classifications.</p>
+<pre class="r"><code>valid_response &lt;- c(&quot;Yes&quot;, &quot;No&quot;, &quot;Unknown&quot;)
+
+valid_restart &lt;- c(
+  &quot;Yes&quot;, &quot;No&quot;, &quot;Conditional&quot;, &quot;Mixed&quot;, &quot;Unknown&quot;
+)
+
+valid_impact &lt;- c(
+  &quot;Code execution&quot;,
+  &quot;Privilege elevation&quot;,
+  &quot;Denial of service&quot;,
+  &quot;Information disclosure&quot;,
+  &quot;Other&quot;,
+  &quot;Unknown&quot;
+)
+
+msrc_llm_validation &lt;- tibble(
+  validation_check = c(
+    &quot;Missing CVE identifiers&quot;,
+    &quot;Duplicate CVE identifiers&quot;,
+    &quot;Unexpected CVE identifiers&quot;,
+    &quot;Missing sampled vulnerabilities&quot;,
+    &quot;Invalid impact classifications&quot;,
+    &quot;Invalid mitigation classifications&quot;,
+    &quot;Invalid workaround classifications&quot;,
+    &quot;Invalid customer action classifications&quot;,
+    &quot;Invalid restart classifications&quot;,
+    &quot;Missing supporting evidence&quot;,
+    &quot;Invalid extraction status&quot;
+  ),
+
+  violations = c(
+    sum(is.na(msrc_llm_clean$cve_id) |
+          msrc_llm_clean$cve_id == &quot;&quot;),
+
+    sum(duplicated(msrc_llm_clean$cve_id)),
+
+    sum(!msrc_llm_clean$cve_id %in%
+          msrc_llm_sample$cve_id),
+
+    sum(!msrc_llm_sample$cve_id %in%
+          msrc_llm_clean$cve_id),
+
+    sum(!msrc_llm_clean$msrc_impact_type %in%
+          valid_impact),
+
+    sum(!msrc_llm_clean$msrc_mitigation_available %in%
+          valid_response),
+
+    sum(!msrc_llm_clean$msrc_workaround_available %in%
+          valid_response),
+
+    sum(!msrc_llm_clean$msrc_customer_action_required %in%
+          valid_response),
+
+    sum(!msrc_llm_clean$msrc_restart_required %in%
+          valid_restart),
+
+    sum(is.na(msrc_llm_clean$msrc_evidence) |
+          msrc_llm_clean$msrc_evidence == &quot;&quot;),
+
+    sum(!msrc_llm_clean$msrc_extraction_status %in%
+          &quot;Extracted&quot;)
+  )
+) %&gt;%
+  mutate(
+    status = ifelse(violations == 0, &quot;Pass&quot;, &quot;Review&quot;)
+  )
+
+print(msrc_llm_validation, n = Inf, width = Inf)</code></pre>
+<pre><code>## # A tibble: 11 × 3
+##    validation_check                        violations status
+##    &lt;chr&gt;                                        &lt;int&gt; &lt;chr&gt; 
+##  1 Missing CVE identifiers                          0 Pass  
+##  2 Duplicate CVE identifiers                        0 Pass  
+##  3 Unexpected CVE identifiers                      50 Review
+##  4 Missing sampled vulnerabilities                 50 Review
+##  5 Invalid impact classifications                   0 Pass  
+##  6 Invalid mitigation classifications               0 Pass  
+##  7 Invalid workaround classifications               0 Pass  
+##  8 Invalid customer action classifications          0 Pass  
+##  9 Invalid restart classifications                  0 Pass  
+## 10 Missing supporting evidence                      0 Pass  
+## 11 Invalid extraction status                        0 Pass</code></pre>
+</div>
+<div id="descriptive-statistics-for-llm-extraction" class="section level1">
+<h1>20. Descriptive Statistics for LLM Extraction</h1>
+<p>Examine the distribution of security impacts, restart requirements,
+mitigation availability, and customer action requirements.</p>
+<pre class="r"><code>msrc_llm_clean %&gt;%
+  count(msrc_impact_type, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 6 × 2
+##   msrc_impact_type           n
+##   &lt;chr&gt;                  &lt;int&gt;
+## 1 Unknown                   29
+## 2 Privilege elevation        6
+## 3 Denial of service          5
+## 4 Code execution             4
+## 5 Information disclosure     4
+## 6 Other                      2</code></pre>
+<pre class="r"><code>msrc_llm_clean %&gt;%
+  count(msrc_restart_required, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 5 × 2
+##   msrc_restart_required     n
+##   &lt;chr&gt;                 &lt;int&gt;
+## 1 No                       20
+## 2 Unknown                  14
+## 3 Yes                      12
+## 4 Conditional               2
+## 5 Mixed                     2</code></pre>
+<pre class="r"><code>msrc_llm_clean %&gt;%
+  count(msrc_mitigation_available, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 1 × 2
+##   msrc_mitigation_available     n
+##   &lt;chr&gt;                     &lt;int&gt;
+## 1 Unknown                      50</code></pre>
+<pre class="r"><code>msrc_llm_clean %&gt;%
+  count(msrc_workaround_available, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 1 × 2
+##   msrc_workaround_available     n
+##   &lt;chr&gt;                     &lt;int&gt;
+## 1 Unknown                      50</code></pre>
+<pre class="r"><code>msrc_llm_clean %&gt;%
+  count(msrc_customer_action_required, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 1 × 2
+##   msrc_customer_action_required     n
+##   &lt;chr&gt;                         &lt;int&gt;
+## 1 Yes                              50</code></pre>
+</div>
+<div id="validate-extraction-against-original-source-text" class="section level1">
+<h1>21. Validate Extraction Against Original Source Text</h1>
+<p>Compare the LLM extraction results with the original Microsoft
+advisory titles, narrative content, and remediation information.</p>
+<pre class="r"><code>msrc_accuracy_review &lt;- msrc_llm_clean %&gt;%
+  left_join(
+    msrc_llm_sample %&gt;%
+      select(
+        cve_id,
+        original_title = msrc_title,
+        narrative_text,
+        remediation_text,
+        original_source_url = msrc_source_url
+      ),
+    by = &quot;cve_id&quot;
+  ) %&gt;%
+  mutate(
+    title_matches = msrc_title == original_title,
+
+    source_matches = msrc_source_url ==
+      original_source_url,
+
+    original_text_available =
+      !is.na(narrative_text) &amp;
+      nzchar(narrative_text)
+  )
+
+msrc_accuracy_summary &lt;- msrc_accuracy_review %&gt;%
+  summarise(
+    total_reviewed = n(),
+
+    matching_titles = sum(
+      title_matches, na.rm = TRUE
+    ),
+
+    matching_source_urls = sum(
+      source_matches, na.rm = TRUE
+    ),
+
+    original_text_available = sum(
+      original_text_available
+    )
+  )
+
+print(msrc_accuracy_summary, width = Inf)</code></pre>
+<pre><code>## # A tibble: 1 × 4
+##   total_reviewed matching_titles matching_source_urls original_text_available
+##            &lt;int&gt;           &lt;int&gt;                &lt;int&gt;                   &lt;int&gt;
+## 1             50               0                    0                       0</code></pre>
+</div>
+<div id="export-extraction-accuracy-review" class="section level1">
+<h1>22. Export Extraction Accuracy Review</h1>
+<p>Preserve the original advisory text alongside the LLM classifications
+to support manual verification.</p>
+<pre class="r"><code>write_csv(
+  msrc_accuracy_review,
+  file.path(
+    processed_dir,
+    &quot;msrc_accuracy_review.csv&quot;
+  )
+)
+
+write_csv(
+  msrc_accuracy_summary,
+  file.path(
+    processed_dir,
+    &quot;msrc_accuracy_summary.csv&quot;
+  )
+)</code></pre>
+</div>
+<div id="review-and-refine-llm-classifications" class="section level1">
+<h1>23. Review and Refine LLM Classifications</h1>
+<p>Review extracted classifications against the original Microsoft
+advisory text. Five restart classifications are revised to Unknown
+because some applicable updates do not explicitly document restart
+requirements.</p>
+<pre class="r"><code>restart_review_ids &lt;- c(
+  &quot;CVE-2025-39797&quot;,
+  &quot;CVE-2025-46819&quot;,
+  &quot;CVE-2025-13837&quot;,
+  &quot;CVE-2025-66418&quot;,
+  &quot;CVE-2025-38081&quot;
+)
+
+msrc_llm_final &lt;- msrc_llm_clean %&gt;%
+  mutate(
+    msrc_review_note = ifelse(
+      cve_id %in% restart_review_ids,
+      &quot;Restart information incomplete; revised to Unknown.&quot;,
+      &quot;No revision identified during LLM source review.&quot;
+    ),
+
+    msrc_restart_required = ifelse(
+      cve_id %in% restart_review_ids,
+      &quot;Unknown&quot;,
+      msrc_restart_required
+    )
+  )
+
+msrc_llm_final %&gt;%
+  count(msrc_restart_required, sort = TRUE)</code></pre>
+<pre><code>## # A tibble: 5 × 2
+##   msrc_restart_required     n
+##   &lt;chr&gt;                 &lt;int&gt;
+## 1 Unknown                  19
+## 2 No                       15
+## 3 Yes                      12
+## 4 Conditional               2
+## 5 Mixed                     2</code></pre>
+</div>
+<div id="prepare-final-microsoft-dataset" class="section level1">
+<h1>24. Prepare Final Microsoft Dataset</h1>
+<p>Retain all acquired Microsoft vulnerabilities and incorporate the
+reviewed LLM extraction results.</p>
+<p>Distinguish vulnerabilities processed by the LLM from those that were
+not selected for extraction.</p>
+<pre class="r"><code>msrc_final &lt;- msrc_extraction_input %&gt;%
+  left_join(
+    msrc_llm_final %&gt;%
+      select(
+        -msrc_title,
+        -msrc_source_url
+      ),
+    by = &quot;cve_id&quot;
+  ) %&gt;%
+  mutate(
+    msrc_extraction_status = coalesce(
+      msrc_extraction_status,
+      &quot;Not processed&quot;
+    )
+  )
+
+dim(msrc_final)</code></pre>
+<pre><code>## [1] 4128   16</code></pre>
+<pre class="r"><code>sum(duplicated(msrc_final$cve_id))</code></pre>
+<pre><code>## [1] 0</code></pre>
+<pre class="r"><code>msrc_final %&gt;%
+  count(msrc_extraction_status)</code></pre>
+<pre><code>## # A tibble: 2 × 2
+##   msrc_extraction_status     n
+##   &lt;chr&gt;                  &lt;int&gt;
+## 1 Extracted                 50
+## 2 Not processed           4078</code></pre>
+</div>
+<div id="final-microsoft-dataset-validation" class="section level1">
+<h1>25. Final Microsoft Dataset Validation</h1>
+<p>Validate the consolidated Microsoft dataset before exporting it for
+integration with NVD, CISA, and EPSS.</p>
+<pre class="r"><code>msrc_validation &lt;- tibble(
+  validation_check = c(
+    &quot;Missing CVE identifiers&quot;,
+    &quot;Duplicate CVE identifiers&quot;,
+    &quot;Unexpected row count&quot;,
+    &quot;Incorrect extracted record count&quot;,
+    &quot;Incorrect unprocessed record count&quot;,
+    &quot;Invalid extraction status&quot;,
+    &quot;Invalid final restart classifications&quot;,
+    &quot;Missing source URLs&quot;
+  ),
+
+  violations = c(
+    sum(is.na(msrc_final$cve_id) |
+          msrc_final$cve_id == &quot;&quot;),
+
+    sum(duplicated(msrc_final$cve_id)),
+
+    abs(nrow(msrc_final) -
+          nrow(msrc_unique)),
+
+    abs(sum(msrc_final$msrc_extraction_status ==
+              &quot;Extracted&quot;) - 50),
+
+    abs(sum(msrc_final$msrc_extraction_status ==
+              &quot;Not processed&quot;) -
+          (nrow(msrc_unique) - 50)),
+
+    sum(!msrc_final$msrc_extraction_status %in%
+          c(&quot;Extracted&quot;, &quot;Not processed&quot;)),
+
+    sum(!msrc_llm_final$msrc_restart_required %in%
+          valid_restart),
+
+    sum(is.na(msrc_final$msrc_source_url) |
+          msrc_final$msrc_source_url == &quot;&quot;)
+  )
+) %&gt;%
+  mutate(
+    status = ifelse(violations == 0, &quot;Pass&quot;, &quot;Review&quot;)
+  )
+
+print(msrc_validation, n = Inf, width = Inf)</code></pre>
+<pre><code>## # A tibble: 8 × 3
+##   validation_check                      violations status
+##   &lt;chr&gt;                                      &lt;dbl&gt; &lt;chr&gt; 
+## 1 Missing CVE identifiers                        0 Pass  
+## 2 Duplicate CVE identifiers                      0 Pass  
+## 3 Unexpected row count                           0 Pass  
+## 4 Incorrect extracted record count               0 Pass  
+## 5 Incorrect unprocessed record count             0 Pass  
+## 6 Invalid extraction status                      0 Pass  
+## 7 Invalid final restart classifications          0 Pass  
+## 8 Missing source URLs                            0 Pass</code></pre>
+</div>
+<div id="export-final-microsoft-deliverables" class="section level1">
+<h1>26. Export Final Microsoft Deliverables</h1>
+<p>Save the final consolidated dataset, reviewed LLM extraction results,
+and validation tables for integration and reproducibility.</p>
+<pre class="r"><code>stopifnot(all(msrc_validation$violations == 0))
+
+write_csv(
+  msrc_final,
+  file.path(processed_dir, &quot;msrc_clean.csv&quot;)
+)
+
+write_csv(
+  msrc_llm_final,
+  file.path(processed_dir, &quot;msrc_llm_final.csv&quot;)
+)
+
+write_csv(
+  msrc_validation,
+  file.path(processed_dir, &quot;msrc_validation.csv&quot;)
+)
+
+write_csv(
+  msrc_llm_validation,
+  file.path(processed_dir, &quot;msrc_llm_validation.csv&quot;)
+)
+
+msrc_final_summary &lt;- msrc_final %&gt;%
+  count(msrc_extraction_status) %&gt;%
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+write_csv(
+  msrc_final_summary,
+  file.path(processed_dir, &quot;msrc_summary.csv&quot;)
+)
+
+print(msrc_final_summary)</code></pre>
+<pre><code>## # A tibble: 2 × 3
+##   msrc_extraction_status     n percentage
+##   &lt;chr&gt;                  &lt;int&gt;      &lt;dbl&gt;
+## 1 Extracted                 50       1.21
+## 2 Not processed           4078      98.8</code></pre>
+</div>
+<div id="findings-and-limitations" class="section level1">
+<h1>27. Findings and Limitations</h1>
+<p>The Microsoft Security Response Center acquisition produced 4,138
+advisory records across twelve monthly documents, representing 4,127
+unique vulnerabilities.</p>
+<p>A reproducible random sample of 50 vulnerabilities with identifiers
+assigned in 2025 was selected for structured extraction using
+ChatGPT.</p>
+<p>The extracted information provides supplemental context regarding
+security impacts, customer action, remediation guidance, and restart
+requirements.</p>
+<p>The LLM extraction was limited to the selected sample. Unprocessed
+vulnerabilities retain missing extraction values rather than being
+assigned unsupported classifications.</p>
+<p>Structural validation and an LLM assisted source review were
+performed. Five restart classifications were revised to Unknown because
+the available information was incomplete. Independent human verification
+remains necessary to establish extraction accuracy.</p>
+<p>The Microsoft dataset must be matched against NVD publication dates
+before determining its coverage within the final research
+population.</p>
+<p>Microsoft advisory information supplements the primary vulnerability
+prioritization analysis rather than replacing CVSS, EPSS, or CISA
+exploitation evidence.</p>
 </div>
 
 

@@ -396,12 +396,12 @@ epss_raw &lt;- epss_json$data
 
 head(epss_raw)</code></pre>
 <pre><code>##              cve        epss  percentile       date
-## 1 CVE-2026-99999 0.007880000 0.573740000 2026-12-01
-## 2 CVE-2026-99997 0.002670000 0.200750000 2026-12-01
-## 3 CVE-2026-99996 0.003170000 0.265380000 2026-12-01
-## 4 CVE-2026-99995 0.003250000 0.276280000 2026-12-01
-## 5 CVE-2026-99994 0.002670000 0.200760000 2026-12-01
-## 6 CVE-2026-99993 0.002670000 0.200750000 2026-12-01</code></pre>
+## 1 CVE-2026-99999 0.007880000 0.574140000 2026-12-02
+## 2 CVE-2026-99997 0.002670000 0.200460000 2026-12-02
+## 3 CVE-2026-99996 0.003170000 0.265030000 2026-12-02
+## 4 CVE-2026-99995 0.003250000 0.275930000 2026-12-02
+## 5 CVE-2026-99994 0.002670000 0.200460000 2026-12-02
+## 6 CVE-2026-99993 0.002670000 0.200460000 2026-12-02</code></pre>
 </div>
 <div id="inspect-raw-data" class="section level1">
 <h1>3. Inspect Raw Data</h1>
@@ -409,18 +409,18 @@ head(epss_raw)</code></pre>
 the raw EPSS dataset.</p>
 <pre class="r"><code>head(epss_raw)</code></pre>
 <pre><code>##              cve        epss  percentile       date
-## 1 CVE-2026-99999 0.007880000 0.573740000 2026-12-01
-## 2 CVE-2026-99997 0.002670000 0.200750000 2026-12-01
-## 3 CVE-2026-99996 0.003170000 0.265380000 2026-12-01
-## 4 CVE-2026-99995 0.003250000 0.276280000 2026-12-01
-## 5 CVE-2026-99994 0.002670000 0.200760000 2026-12-01
-## 6 CVE-2026-99993 0.002670000 0.200750000 2026-12-01</code></pre>
+## 1 CVE-2026-99999 0.007880000 0.574140000 2026-12-02
+## 2 CVE-2026-99997 0.002670000 0.200460000 2026-12-02
+## 3 CVE-2026-99996 0.003170000 0.265030000 2026-12-02
+## 4 CVE-2026-99995 0.003250000 0.275930000 2026-12-02
+## 5 CVE-2026-99994 0.002670000 0.200460000 2026-12-02
+## 6 CVE-2026-99993 0.002670000 0.200460000 2026-12-02</code></pre>
 <pre class="r"><code>str(epss_raw)</code></pre>
 <pre><code>## &#39;data.frame&#39;:    10 obs. of  4 variables:
 ##  $ cve       : chr  &quot;CVE-2026-99999&quot; &quot;CVE-2026-99997&quot; &quot;CVE-2026-99996&quot; &quot;CVE-2026-99995&quot; ...
 ##  $ epss      : chr  &quot;0.007880000&quot; &quot;0.002670000&quot; &quot;0.003170000&quot; &quot;0.003250000&quot; ...
-##  $ percentile: chr  &quot;0.573740000&quot; &quot;0.200750000&quot; &quot;0.265380000&quot; &quot;0.276280000&quot; ...
-##  $ date      : chr  &quot;2026-12-01&quot; &quot;2026-12-01&quot; &quot;2026-12-01&quot; &quot;2026-12-01&quot; ...</code></pre>
+##  $ percentile: chr  &quot;0.574140000&quot; &quot;0.200460000&quot; &quot;0.265030000&quot; &quot;0.275930000&quot; ...
+##  $ date      : chr  &quot;2026-12-02&quot; &quot;2026-12-02&quot; &quot;2026-12-02&quot; &quot;2026-12-02&quot; ...</code></pre>
 <pre class="r"><code>names(epss_raw)</code></pre>
 <pre><code>## [1] &quot;cve&quot;        &quot;epss&quot;       &quot;percentile&quot; &quot;date&quot;</code></pre>
 <pre class="r"><code>dim(epss_raw)</code></pre>
@@ -441,18 +441,18 @@ analysis and merging.</p>
 
 head(epss_clean)</code></pre>
 <pre><code>##           cve_id epss_score epss_percentile  epss_date
-## 1 CVE-2026-99999    0.00788         0.57374 2026-12-01
-## 2 CVE-2026-99997    0.00267         0.20075 2026-12-01
-## 3 CVE-2026-99996    0.00317         0.26538 2026-12-01
-## 4 CVE-2026-99995    0.00325         0.27628 2026-12-01
-## 5 CVE-2026-99994    0.00267         0.20076 2026-12-01
-## 6 CVE-2026-99993    0.00267         0.20075 2026-12-01</code></pre>
+## 1 CVE-2026-99999    0.00788         0.57414 2026-12-02
+## 2 CVE-2026-99997    0.00267         0.20046 2026-12-02
+## 3 CVE-2026-99996    0.00317         0.26503 2026-12-02
+## 4 CVE-2026-99995    0.00325         0.27593 2026-12-02
+## 5 CVE-2026-99994    0.00267         0.20046 2026-12-02
+## 6 CVE-2026-99993    0.00267         0.20046 2026-12-02</code></pre>
 <pre class="r"><code>str(epss_clean)</code></pre>
 <pre><code>## &#39;data.frame&#39;:    10 obs. of  4 variables:
 ##  $ cve_id         : chr  &quot;CVE-2026-99999&quot; &quot;CVE-2026-99997&quot; &quot;CVE-2026-99996&quot; &quot;CVE-2026-99995&quot; ...
 ##  $ epss_score     : num  0.00788 0.00267 0.00317 0.00325 0.00267 0.00267 0.00267 0.00267 0.00295 0.00318
-##  $ epss_percentile: num  0.574 0.201 0.265 0.276 0.201 ...
-##  $ epss_date      : Date, format: &quot;2026-12-01&quot; &quot;2026-12-01&quot; ...</code></pre>
+##  $ epss_percentile: num  0.574 0.2 0.265 0.276 0.2 ...
+##  $ epss_date      : Date, format: &quot;2026-12-02&quot; &quot;2026-12-02&quot; ...</code></pre>
 </div>
 <div id="acquire-complete-epss-dataset" class="section level1">
 <h1>5. Acquire Complete EPSS Dataset</h1>
@@ -498,7 +498,7 @@ head(epss_full_raw)</code></pre>
 ##   ..   epss = col_double(),
 ##   ..   percentile = col_double()
 ##   .. )
-##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x0000022fdb5ed960&gt;</code></pre>
+##  - attr(*, &quot;problems&quot;)=&lt;pointer: 0x7f90977ebbd0&gt;</code></pre>
 </div>
 <div id="clean-complete-epss-dataset" class="section level1">
 <h1>6. Clean Complete EPSS Dataset</h1>

@@ -9,11 +9,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
 
 
-<meta name="author" content="Lily Diehl" />
+<meta name="author" content="Megan Watson" />
 
-<meta name="date" content="2026-11-30" />
+<meta name="date" content="2026-12-01" />
 
-<title>NVD Acquisition and CVSS Cleaning</title>
+<title>CISA KEV scraping and cleaning</title>
 
 <script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
 // be compatible with the behavior of Pandoc < 2.8).
@@ -350,874 +350,373 @@ display: none;
 
 
 
-<h1 class="title toc-ignore">NVD Acquisition and CVSS Cleaning</h1>
-<h4 class="author">Lily Diehl</h4>
-<h4 class="date">2026-11-30</h4>
+<h1 class="title toc-ignore">CISA KEV scraping and cleaning</h1>
+<h4 class="author">Megan Watson</h4>
+<h4 class="date">2026-12-01</h4>
 
 </div>
 
 
-<div id="data-source-information" class="section level2">
-<h2>Data Source Information</h2>
-<ul>
-<li><strong>Source:</strong> National Vulnerability Database (NVD)</li>
-<li><strong>Acquisition method:</strong> REST API</li>
-<li><strong>Source URL:</strong> <a href="https://nvd.nist.gov/developers/vulnerabilities" class="uri">https://nvd.nist.gov/developers/vulnerabilities</a></li>
-<li><strong>Acquisition date:</strong> November 30, 2026</li>
-<li><strong>Study period:</strong> January 1 – December 31, 2025</li>
-<li><strong>Unit of analysis:</strong> Individual cybersecurity
-vulnerability (CVE)</li>
-</ul>
+<div id="part-1-scrape-the-data" class="section level1">
+<h1>part 1: scrape the data</h1>
 </div>
-<div id="setup" class="section level2">
-<h2>1. Setup</h2>
-<p>The National Vulnerability Database (NVD) serves as the primary data
-source for this project, providing vulnerability identifiers,
-publication dates, and CVSS severity scores. API credentials are stored
-securely using environment variables to prevent public exposure through
-GitHub.</p>
-<pre class="r"><code>library(httr)
-library(jsonlite)
-library(tidyverse)
-
-api_key &lt;- Sys.getenv(&quot;NVD_API_KEY&quot;)
-
-base_url &lt;- &quot;https://services.nvd.nist.gov/rest/json/cves/2.0&quot;</code></pre>
+<div id="load-packages" class="section level1">
+<h1>load packages</h1>
+<pre class="r"><code>library(rvest); library(dplyr); library(stringr); library(readr)</code></pre>
+<pre><code>## 
+## Attaching package: &#39;dplyr&#39;</code></pre>
+<pre><code>## The following objects are masked from &#39;package:stats&#39;:
+## 
+##     filter, lag</code></pre>
+<pre><code>## The following objects are masked from &#39;package:base&#39;:
+## 
+##     intersect, setdiff, setequal, union</code></pre>
+<pre><code>## 
+## Attaching package: &#39;readr&#39;</code></pre>
+<pre><code>## The following object is masked from &#39;package:rvest&#39;:
+## 
+##     guess_encoding</code></pre>
+<pre class="r"><code>library(lubridate); library(tidyr); library(purrr)</code></pre>
+<pre><code>## 
+## Attaching package: &#39;lubridate&#39;</code></pre>
+<pre><code>## The following objects are masked from &#39;package:base&#39;:
+## 
+##     date, intersect, setdiff, union</code></pre>
+<pre class="r"><code>options(HTTPUserAgent = &quot;Mozilla/5.0 (Windows NT 10.0; Win64; x64) ISA401 student project&quot;)</code></pre>
 </div>
-<div id="test-nvd-api-connection" class="section level2">
-<h2>2. Test NVD API Connection</h2>
-<pre class="r"><code>response &lt;- GET(
-  base_url,
-  add_headers(apiKey = api_key),
-  query = list(
-    resultsPerPage = 5,
-    pubStartDate = &quot;2025-01-01T00:00:00.000&quot;,
-    pubEndDate = &quot;2025-01-31T23:59:59.999&quot;
+<div id="check-for-scraping" class="section level1">
+<h1>check for scraping</h1>
+<pre class="r"><code>robots &lt;- readLines(&quot;https://www.cisa.gov/robots.txt&quot;)</code></pre>
+<pre><code>## Warning in readLines(&quot;https://www.cisa.gov/robots.txt&quot;): incomplete final line
+## found on &#39;https://www.cisa.gov/robots.txt&#39;</code></pre>
+<pre class="r"><code>robots[str_detect(robots, &quot;Disallow&quot;)]</code></pre>
+<pre><code>##  [1] &quot;Disallow: /core/&quot;                                     
+##  [2] &quot;Disallow: /profiles/&quot;                                 
+##  [3] &quot;Disallow: /README.md&quot;                                 
+##  [4] &quot;Disallow: /composer/Metapackage/README.txt&quot;           
+##  [5] &quot;Disallow: /composer/Plugin/ProjectMessage/README.md&quot;  
+##  [6] &quot;Disallow: /composer/Plugin/Scaffold/README.md&quot;        
+##  [7] &quot;Disallow: /composer/Plugin/VendorHardening/README.txt&quot;
+##  [8] &quot;Disallow: /composer/Template/README.txt&quot;              
+##  [9] &quot;Disallow: /modules/README.txt&quot;                        
+## [10] &quot;Disallow: /sites/README.txt&quot;                          
+## [11] &quot;Disallow: /themes/README.txt&quot;                         
+## [12] &quot;Disallow: /admin/&quot;                                    
+## [13] &quot;Disallow: /comment/reply/&quot;                            
+## [14] &quot;Disallow: /filter/tips&quot;                               
+## [15] &quot;Disallow: /node/add/&quot;                                 
+## [16] &quot;Disallow: /search/&quot;                                   
+## [17] &quot;Disallow: /search?&quot;                                   
+## [18] &quot;Disallow: /user/register&quot;                             
+## [19] &quot;Disallow: /user/password&quot;                             
+## [20] &quot;Disallow: /user/login&quot;                                
+## [21] &quot;Disallow: /user/logout&quot;                               
+## [22] &quot;Disallow: /media/oembed&quot;                              
+## [23] &quot;Disallow: /*/media/oembed&quot;                            
+## [24] &quot;Disallow: /index.php/admin/&quot;                          
+## [25] &quot;Disallow: /index.php/comment/reply/&quot;                  
+## [26] &quot;Disallow: /index.php/filter/tips&quot;                     
+## [27] &quot;Disallow: /index.php/node/add/&quot;                       
+## [28] &quot;Disallow: /index.php/search/&quot;                         
+## [29] &quot;Disallow: /index.php/search?&quot;                         
+## [30] &quot;Disallow: /index.php/user/password&quot;                   
+## [31] &quot;Disallow: /index.php/user/register&quot;                   
+## [32] &quot;Disallow: /index.php/user/login&quot;                      
+## [33] &quot;Disallow: /index.php/user/logout&quot;                     
+## [34] &quot;Disallow: /index.php/media/oembed&quot;                    
+## [35] &quot;Disallow: /index.php/*/media/oembed&quot;                  
+## [36] &quot;Disallow: /&quot;</code></pre>
+</div>
+<div id="download-first-page" class="section level1">
+<h1>download first page</h1>
+<pre class="r"><code>base_url &lt;- &quot;https://www.cisa.gov/known-exploited-vulnerabilities-catalog&quot;
+page &lt;- read_html(url(base_url), encoding = &quot;UTF-8&quot;)
+page</code></pre>
+<pre><code>## {html_document}
+## &lt;html lang=&quot;en&quot; dir=&quot;ltr&quot; prefix=&quot;og: https://ogp.me/ns#&quot; class=&quot;no-js&quot;&gt;
+## [1] &lt;head&gt;\n&lt;meta http-equiv=&quot;Content-Type&quot; content=&quot;text/html; charset=UTF-8 ...
+## [2] &lt;body class=&quot;path-node not-front node-page node-page--node-type-flexible- ...</code></pre>
+</div>
+<div id="find-the-selector" class="section level1">
+<h1>find the selector</h1>
+<pre class="r"><code>entries &lt;- page |&gt; html_elements(&quot;.c-view__row&quot;)
+length(entries)</code></pre>
+<pre><code>## [1] 20</code></pre>
+<pre class="r"><code>cat(html_text2(entries[1]))</code></pre>
+<pre><code>## Rejetto | HTTP File Server (HFS)
+## CVE-2026-61500
+## Rejetto HTTP File Server (HFS) Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) Vulnerability: Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via the server_code configuration feature.
+## 
+## Related CWE: CWE-338
+## 
+## Known To Be Used in Ransomware Campaigns? Unknown
+## Forensic triage required per BOD 26-04: Yes
+## Date Added: 2026-11-30
+## Due Date: 2026-12-03
+## Action: Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset&#39;s internet exposure and ensuring adherence to BOD 26-04 patching guidelines.
+## Additional Notes
+## This vulnerability affects an open-source component, third-party library, protocol, or proprietary implementation that could be used by different products. For more information, please see: https://github.com/rejetto/hfs/releases/tag/v3.2.1 ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2026-61500</code></pre>
+</div>
+<div id="count-the-pages" class="section level1">
+<h1>count the pages</h1>
+<pre class="r"><code>total &lt;- page |&gt; html_text2() |&gt; str_match(&quot;Showing.*?of\\s*([\\d,]+)&quot;)
+total &lt;- as.integer(str_remove_all(total[, 2], &quot;,&quot;))
+n_pages &lt;- ceiling(total / 20)
+total; n_pages</code></pre>
+<pre><code>## [1] 1810</code></pre>
+<pre><code>## [1] 91</code></pre>
+</div>
+<div id="read-one-entry" class="section level1">
+<h1>read one entry</h1>
+<pre class="r"><code>parse_entry &lt;- function(entry) {
+  txt   &lt;- html_text2(entry)
+  lines &lt;- str_squish(str_split_1(txt, &quot;\n&quot;))
+  lines &lt;- lines[lines != &quot;&quot;]
+  cve_line   &lt;- which(str_detect(lines, &quot;^CVE-\\d{4}-\\d+$&quot;))[1]
+  label_line &lt;- which(str_detect(lines, &quot;^(Related CWE|Known To Be Used)&quot;))[1]
+  tibble(
+    cve_id         = lines[cve_line],
+    vendor_product = str_subset(lines, &quot; \\| &quot;)[1],
+    name_desc      = paste(lines[(cve_line + 1):(label_line - 1)], collapse = &quot;: &quot;),
+    cwe            = str_match(txt, &quot;Related CWE:?[ \\t]*([^\\n]*)&quot;)[, 2],
+    ransomware     = str_match(txt, &quot;Ransomware Campaigns\\?\\s*(Known|Unknown)&quot;)[, 2],
+    action         = str_match(txt, &quot;Action:\\s*([^\\n]*)&quot;)[, 2],
+    date_added     = str_match(txt, &quot;Date Added:\\s*(\\d{4}-\\d{2}-\\d{2})&quot;)[, 2],
+    due_date       = str_match(txt, &quot;Due Date:\\s*(\\d{4}-\\d{2}-\\d{2})&quot;)[, 2]
   )
-)
-
-status_code(response)</code></pre>
-</div>
-<div id="inspect-sample-data" class="section level2">
-<h2>3. Inspect Sample Data</h2>
-<pre class="r"><code>stop_for_status(response)
-
-test_data &lt;- fromJSON(
-  content(response, as = &quot;text&quot;, encoding = &quot;UTF-8&quot;),
-  simplifyVector = FALSE
-)
-
-names(test_data)
-
-test_data$totalResults
-
-length(test_data$vulnerabilities)</code></pre>
-</div>
-<div id="nvd-data-acquisition" class="section level2">
-<h2>4. NVD Data Acquisition</h2>
-<p>Data was acquired through the NVD REST API using pagination and
-quarterly date intervals to accommodate API limitations. Each request
-retrieves up to 2,000 records, with delays and retry attempts
-incorporated to reduce the likelihood of request failures.</p>
-<pre class="r"><code>get_nvd_data &lt;- function(start_date, end_date) {
-
-  all_records &lt;- list()
-  start_index &lt;- 0
-
-  repeat {
-
-    Sys.sleep(6)
-
-    response &lt;- RETRY(
-      &quot;GET&quot;,
-      base_url,
-      add_headers(apiKey = api_key),
-      query = list(
-        pubStartDate = start_date,
-        pubEndDate = end_date,
-        startIndex = start_index,
-        resultsPerPage = 2000
-      ),
-      times = 4,
-      pause_min = 6
-    )
-
-    stop_for_status(response)
-
-    page &lt;- fromJSON(
-      content(response, as = &quot;text&quot;, encoding = &quot;UTF-8&quot;),
-      simplifyVector = FALSE
-    )
-
-    all_records &lt;- c(all_records, page$vulnerabilities)
-
-    start_index &lt;- start_index + length(page$vulnerabilities)
-
-    print(paste(&quot;Downloaded&quot;, start_index, &quot;of&quot;,
-                page$totalResults, &quot;records&quot;))
-
-    if (start_index &gt;= page$totalResults) {
-      break
-    }
-
-    if (length(page$vulnerabilities) == 0) {
-      stop(&quot;Incomplete download&quot;)
-    }
-  }
-
-  return(all_records)
-}</code></pre>
-</div>
-<div id="acquire-or-load-nvd-data" class="section level2">
-<h2>5. Acquire or Load NVD Data</h2>
-<p>The study focuses on vulnerabilities published between January 1 and
-December 31, 2025. A complete calendar year was selected to provide a
-consistent study period. Raw data is saved locally as an RDS file to
-preserve its original structure and avoid unnecessary API requests.</p>
-<pre class="r"><code>project_root &lt;- rprojroot::find_root(
-  rprojroot::is_git_root
-)
-
-raw_dir &lt;- file.path(project_root, &quot;data&quot;, &quot;raw&quot;)
-
-dir.create(
-  raw_dir,
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
-raw_path &lt;- file.path(raw_dir, &quot;nvd_raw_2025.rds&quot;)
-
-if (file.exists(raw_path)) {
-
-  nvd_raw &lt;- readRDS(raw_path)
-
-  message(&quot;Loaded previously downloaded NVD data.&quot;)
-
-} else {
-
-  q1 &lt;- get_nvd_data(
-    &quot;2025-01-01T00:00:00.000&quot;,
-    &quot;2025-03-31T23:59:59.999&quot;
-  )
-
-  q2 &lt;- get_nvd_data(
-    &quot;2025-04-01T00:00:00.000&quot;,
-    &quot;2025-06-30T23:59:59.999&quot;
-  )
-
-  q3 &lt;- get_nvd_data(
-    &quot;2025-07-01T00:00:00.000&quot;,
-    &quot;2025-09-30T23:59:59.999&quot;
-  )
-
-  q4 &lt;- get_nvd_data(
-    &quot;2025-10-01T00:00:00.000&quot;,
-    &quot;2025-12-31T23:59:59.999&quot;
-  )
-
-  nvd_raw &lt;- c(q1, q2, q3, q4)
-
-  saveRDS(nvd_raw, raw_path)
-}</code></pre>
-<pre><code>## Loaded previously downloaded NVD data.</code></pre>
-<pre class="r"><code>length(nvd_raw)</code></pre>
-<pre><code>## [1] 49972</code></pre>
-<p>A total of 49,972 vulnerability records were successfully acquired
-from the NVD API.</p>
-</div>
-<div id="inspect-raw-vulnerability-data" class="section level2">
-<h2>6. Inspect Raw Vulnerability Data</h2>
-<pre class="r"><code>first_cve &lt;- nvd_raw[[1]]$cve
-
-names(first_cve)</code></pre>
-<pre><code>## [1] &quot;id&quot;               &quot;sourceIdentifier&quot; &quot;published&quot;        &quot;lastModified&quot;    
-## [5] &quot;vulnStatus&quot;       &quot;cveTags&quot;          &quot;descriptions&quot;     &quot;metrics&quot;         
-## [9] &quot;references&quot;</code></pre>
-<pre class="r"><code>first_cve$id</code></pre>
-<pre><code>## [1] &quot;CVE-2024-21675&quot;</code></pre>
-<pre class="r"><code>first_cve$published</code></pre>
-<pre><code>## [1] &quot;2025-01-01T00:15:07.193&quot;</code></pre>
-<pre class="r"><code>first_cve$metrics</code></pre>
-<pre><code>## named list()</code></pre>
-<p>Initial inspection revealed that the API returns nested JSON data and
-that some vulnerabilities do not contain CVSS metrics. The data must
-therefore be transformed into a structured table and evaluated for
-missing values.</p>
-</div>
-<div id="assess-cvss-data-availability" class="section level2">
-<h2>7. Assess CVSS Data Availability</h2>
-<pre class="r"><code>has_score &lt;- function(record, version) {
-
-  metrics &lt;- record$cve$metrics[[version]]
-
-  any(map_lgl(metrics, function(x) {
-    !is.null(x$cvssData$baseScore)
-  }))
 }
-
-cvss_availability &lt;- tibble(
-  cve_id = map_chr(nvd_raw, c(&quot;cve&quot;, &quot;id&quot;)),
-
-  vuln_status = map_chr(
-    nvd_raw, c(&quot;cve&quot;, &quot;vulnStatus&quot;),
-    .default = &quot;Unknown&quot;
-  ),
-
-  has_v40 = map_lgl(nvd_raw, has_score, &quot;cvssMetricV40&quot;),
-
-  has_v31 = map_lgl(nvd_raw, has_score, &quot;cvssMetricV31&quot;),
-
-  has_v30 = map_lgl(nvd_raw, has_score, &quot;cvssMetricV30&quot;),
-
-  has_v2 = map_lgl(nvd_raw, has_score, &quot;cvssMetricV2&quot;)
-)
-
-cvss_availability &lt;- cvss_availability %&gt;%
-  mutate(
-    has_cvss = has_v40 | has_v31 | has_v30 | has_v2
-  )
-
-head(cvss_availability)</code></pre>
-<pre><code>## # A tibble: 6 × 7
-##   cve_id         vuln_status has_v40 has_v31 has_v30 has_v2 has_cvss
-##   &lt;chr&gt;          &lt;chr&gt;       &lt;lgl&gt;   &lt;lgl&gt;   &lt;lgl&gt;   &lt;lgl&gt;  &lt;lgl&gt;   
-## 1 CVE-2024-21675 Rejected    FALSE   FALSE   FALSE   FALSE  FALSE   
-## 2 CVE-2024-21679 Rejected    FALSE   FALSE   FALSE   FALSE  FALSE   
-## 3 CVE-2024-21688 Rejected    FALSE   FALSE   FALSE   FALSE  FALSE   
-## 4 CVE-2024-21691 Rejected    FALSE   FALSE   FALSE   FALSE  FALSE   
-## 5 CVE-2024-21692 Rejected    FALSE   FALSE   FALSE   FALSE  FALSE   
-## 6 CVE-2024-21693 Rejected    FALSE   FALSE   FALSE   FALSE  FALSE</code></pre>
-</div>
-<div id="vulnerability-status" class="section level2">
-<h2>8. Vulnerability Status</h2>
-<pre class="r"><code>cvss_availability %&gt;%
-  group_by(vuln_status) %&gt;%
-  summarise(
-    total = n(),
-    missing_cvss = sum(!has_cvss),
-    percent_missing = round(mean(!has_cvss) * 100, 2)
-  ) %&gt;%
-  arrange(desc(total))</code></pre>
-<pre><code>## # A tibble: 6 × 4
-##   vuln_status         total missing_cvss percent_missing
-##   &lt;chr&gt;               &lt;int&gt;        &lt;int&gt;           &lt;dbl&gt;
-## 1 Analyzed            23523            0               0
-## 2 Deferred            17952          897               5
-## 3 Modified             6656            0               0
-## 4 Rejected             1822         1822             100
-## 5 Undergoing Analysis    18            0               0
-## 6 Awaiting Analysis       1            0               0</code></pre>
-<p>All 1,822 rejected vulnerabilities lacked CVSS scores and were
-identified for removal. An additional 897 vulnerabilities classified as
-Deferred were missing scores but were retained because they may still
-provide valuable exploitation-related information.</p>
-</div>
-<div id="inspect-a-scored-vulnerability" class="section level2">
-<h2>9. Inspect a Scored Vulnerability</h2>
-<pre class="r"><code>scored_index &lt;- which(cvss_availability$has_v31)[1]
-
-scored_cve &lt;- nvd_raw[[scored_index]]$cve
-
-scored_cve$id</code></pre>
-<pre><code>## [1] &quot;CVE-2024-56020&quot;</code></pre>
-<pre class="r"><code>scored_cve$metrics$cvssMetricV31</code></pre>
-<pre><code>## [[1]]
-## [[1]]$source
-## [1] &quot;audit@patchstack.com&quot;
-## 
-## [[1]]$type
-## [1] &quot;Secondary&quot;
-## 
-## [[1]]$cvssData
-## [[1]]$cvssData$version
-## [1] &quot;3.1&quot;
-## 
-## [[1]]$cvssData$vectorString
-## [1] &quot;CVSS:3.1/AV:N/AC:L/PR:L/UI:R/S:C/C:L/I:L/A:L&quot;
-## 
-## [[1]]$cvssData$baseScore
-## [1] 6.5
-## 
-## [[1]]$cvssData$baseSeverity
-## [1] &quot;MEDIUM&quot;
-## 
-## [[1]]$cvssData$attackVector
-## [1] &quot;NETWORK&quot;
-## 
-## [[1]]$cvssData$attackComplexity
-## [1] &quot;LOW&quot;
-## 
-## [[1]]$cvssData$privilegesRequired
-## [1] &quot;LOW&quot;
-## 
-## [[1]]$cvssData$userInteraction
-## [1] &quot;REQUIRED&quot;
-## 
-## [[1]]$cvssData$scope
-## [1] &quot;CHANGED&quot;
-## 
-## [[1]]$cvssData$confidentialityImpact
-## [1] &quot;LOW&quot;
-## 
-## [[1]]$cvssData$integrityImpact
-## [1] &quot;LOW&quot;
-## 
-## [[1]]$cvssData$availabilityImpact
-## [1] &quot;LOW&quot;
-## 
-## 
-## [[1]]$exploitabilityScore
-## [1] 2.3
-## 
-## [[1]]$impactScore
-## [1] 3.7</code></pre>
-</div>
-<div id="cvss-version-coverage" class="section level2">
-<h2>10. CVSS Version Coverage</h2>
-<pre class="r"><code>cvss_availability %&gt;%
-  filter(vuln_status != &quot;Rejected&quot;) %&gt;%
-  summarise(
-    total_records = n(),
-    duplicate_ids = sum(duplicated(cve_id)),
-    cvss_v40 = sum(has_v40),
-    cvss_v31 = sum(has_v31),
-    cvss_v30 = sum(has_v30),
-    cvss_v2 = sum(has_v2),
-    missing_cvss = sum(!has_cvss)
-  ) %&gt;%
-  print(width = Inf)</code></pre>
-<pre><code>## # A tibble: 1 × 7
-##   total_records duplicate_ids cvss_v40 cvss_v31 cvss_v30 cvss_v2 missing_cvss
-##           &lt;int&gt;         &lt;int&gt;    &lt;int&gt;    &lt;int&gt;    &lt;int&gt;   &lt;int&gt;        &lt;int&gt;
-## 1         48150             0    12421    44521     1136    5899          897</code></pre>
-<pre class="r"><code>cvss_availability %&gt;%
-  filter(vuln_status != &quot;Rejected&quot;) %&gt;%
-  summarise(
-    across(
-      c(has_v40, has_v31, has_v30, has_v2, has_cvss),
-      ~ round(mean(.x) * 100, 2)
-    )
-  ) %&gt;%
-  print(width = Inf)</code></pre>
-<pre><code>## # A tibble: 1 × 5
-##   has_v40 has_v31 has_v30 has_v2 has_cvss
-##     &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;
-## 1    25.8    92.5    2.36   12.2     98.1</code></pre>
-<p>CVSS 3.1 had the greatest coverage, appearing in approximately 92.5%
-of non-rejected vulnerability records. Across all CVSS versions, 98.14%
-of non-rejected vulnerabilities had an available severity score. This
-supports prioritizing CVSS 3.1 while retaining alternative versions to
-maximize coverage.</p>
-</div>
-<div id="standardize-cvss-scores" class="section level2">
-<h2>11. Standardize CVSS Scores</h2>
-<p>To select one severity score per vulnerability, CVSS versions were
-prioritized in the following order: 3.1, 3.0, 4.0, and 2.0. Within each
-version, NVD assessments were preferred, followed by primary and
-secondary assessments from other sources. When equally prioritized
-assessments were available, the first returned assessment was selected.
-Missing scores were recorded as NA rather than zero.</p>
-<pre class="r"><code>get_cvss &lt;- function(metrics) {
-
-  versions &lt;- c(
-    &quot;cvssMetricV31&quot;,
-    &quot;cvssMetricV30&quot;,
-    &quot;cvssMetricV40&quot;,
-    &quot;cvssMetricV2&quot;
-  )
-
-  for (version in versions) {
-
-    scores &lt;- metrics[[version]]
-
-    scores &lt;- Filter(
-      function(x) !is.null(x$cvssData$baseScore),
-      scores
-    )
-
-    if (length(scores) &gt; 0) {
-
-      nvd_scores &lt;- Filter(
-        function(x) identical(x$source, &quot;nvd@nist.gov&quot;),
-        scores
-      )
-
-      primary_scores &lt;- Filter(
-        function(x) identical(x$type, &quot;Primary&quot;),
-        scores
-      )
-
-      if (length(nvd_scores) &gt; 0) {
-        selected &lt;- nvd_scores[[1]]
-      } else if (length(primary_scores) &gt; 0) {
-        selected &lt;- primary_scores[[1]]
-      } else {
-        selected &lt;- scores[[1]]
-      }
-
-      return(list(
-  cvss_score = selected$cvssData$baseScore,
-  cvss_version = selected$cvssData$version,
-  cvss_source = selected$source,
-  cvss_type = selected$type
-))
-    }
-  }
-
-  list(
-  cvss_score = NA_real_,
-  cvss_version = NA_character_,
-  cvss_source = NA_character_,
-  cvss_type = NA_character_
-)
-}
-
-get_cvss(scored_cve$metrics)</code></pre>
-<pre><code>## $cvss_score
-## [1] 6.5
-## 
-## $cvss_version
-## [1] &quot;3.1&quot;
-## 
-## $cvss_source
-## [1] &quot;audit@patchstack.com&quot;
-## 
-## $cvss_type
-## [1] &quot;Secondary&quot;</code></pre>
-</div>
-<div id="extract-vulnerability-information" class="section level2">
-<h2>12. Extract Vulnerability Information</h2>
-<p>The nested JSON records were transformed into a structured dataset
-containing one row per vulnerability record. Relevant fields include the
-CVE identifier, publication and modification dates, vulnerability
-status, CVSS score, scoring version, and assessment source.</p>
-<pre class="r"><code># Extract CVSS information into a list
-cvss_results &lt;- map(
-  nvd_raw,
-  ~ get_cvss(.x$cve$metrics)
-)
-
-# Construct the final table
-nvd_data &lt;- tibble(
-
-  cve_id = map_chr(nvd_raw, c(&quot;cve&quot;, &quot;id&quot;)),
-
-  published_date = as.Date(substr(
-    map_chr(nvd_raw, c(&quot;cve&quot;, &quot;published&quot;)), 1, 10
-  )),
-
-  last_modified = as.Date(substr(
-    map_chr(nvd_raw, c(&quot;cve&quot;, &quot;lastModified&quot;)), 1, 10
-  )),
-
-  vuln_status = map_chr(
-    nvd_raw, c(&quot;cve&quot;, &quot;vulnStatus&quot;),
-    .default = &quot;Unknown&quot;
-  ),
-
-  cvss_score = map_dbl(cvss_results, &quot;cvss_score&quot;),
-
-  cvss_version = map_chr(cvss_results, &quot;cvss_version&quot;),
-
-  cvss_source = map_chr(cvss_results, &quot;cvss_source&quot;),
-
-  cvss_type = map_chr(cvss_results, &quot;cvss_type&quot;)
-)
-
-glimpse(nvd_data)</code></pre>
-<pre><code>## Rows: 49,972
-## Columns: 8
-## $ cve_id         &lt;chr&gt; &quot;CVE-2024-21675&quot;, &quot;CVE-2024-21679&quot;, &quot;CVE-2024-21688&quot;, &quot;…
-## $ published_date &lt;date&gt; 2025-01-01, 2025-01-01, 2025-01-01, 2025-01-01, 2025-0…
-## $ last_modified  &lt;date&gt; 2025-01-01, 2025-01-01, 2025-01-01, 2025-01-01, 2025-0…
-## $ vuln_status    &lt;chr&gt; &quot;Rejected&quot;, &quot;Rejected&quot;, &quot;Rejected&quot;, &quot;Rejected&quot;, &quot;Reject…
-## $ cvss_score     &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
-## $ cvss_version   &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
-## $ cvss_source    &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
-## $ cvss_type      &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…</code></pre>
-<pre class="r"><code>head(nvd_data)</code></pre>
-<pre><code>## # A tibble: 6 × 8
-##   cve_id        published_date last_modified vuln_status cvss_score cvss_version
-##   &lt;chr&gt;         &lt;date&gt;         &lt;date&gt;        &lt;chr&gt;            &lt;dbl&gt; &lt;chr&gt;       
-## 1 CVE-2024-216… 2025-01-01     2025-01-01    Rejected            NA &lt;NA&gt;        
-## 2 CVE-2024-216… 2025-01-01     2025-01-01    Rejected            NA &lt;NA&gt;        
-## 3 CVE-2024-216… 2025-01-01     2025-01-01    Rejected            NA &lt;NA&gt;        
-## 4 CVE-2024-216… 2025-01-01     2025-01-01    Rejected            NA &lt;NA&gt;        
-## 5 CVE-2024-216… 2025-01-01     2025-01-01    Rejected            NA &lt;NA&gt;        
-## 6 CVE-2024-216… 2025-01-01     2025-01-01    Rejected            NA &lt;NA&gt;        
-## # ℹ 2 more variables: cvss_source &lt;chr&gt;, cvss_type &lt;chr&gt;</code></pre>
-<pre class="r"><code>dim(nvd_data)</code></pre>
-<pre><code>## [1] 49972     8</code></pre>
-</div>
-<div id="clean-vulnerability-dataset" class="section level2">
-<h2>13. Clean Vulnerability Dataset</h2>
-<p>Rejected vulnerabilities were removed, CVE identifiers were
-standardized, and severity categories were assigned using the selected
-CVSS version and score. Missing scores were retained to allow further
-analysis using EPSS and known exploitation data.</p>
-<pre class="r"><code>nvd_clean &lt;- nvd_data %&gt;%
-
-  filter(vuln_status != &quot;Rejected&quot;) %&gt;%
-
-  mutate(
-    cve_id = str_to_upper(str_trim(cve_id)),
-
-    severity = case_when(
-      is.na(cvss_score) ~ NA_character_,
-
-      cvss_score &lt; 0 | cvss_score &gt; 10 ~ NA_character_,
-
-      cvss_version == &quot;2.0&quot; &amp; cvss_score &gt;= 7 ~ &quot;High&quot;,
-      cvss_version == &quot;2.0&quot; &amp; cvss_score &gt;= 4 ~ &quot;Medium&quot;,
-      cvss_version == &quot;2.0&quot; ~ &quot;Low&quot;,
-
-      cvss_score &gt;= 9 ~ &quot;Critical&quot;,
-      cvss_score &gt;= 7 ~ &quot;High&quot;,
-      cvss_score &gt;= 4 ~ &quot;Medium&quot;,
-      cvss_score &gt; 0 ~ &quot;Low&quot;,
-      cvss_score == 0 ~ &quot;None&quot;
-    ),
-
-    has_cvss = !is.na(cvss_score)
-  )
-
-glimpse(nvd_clean)</code></pre>
-<pre><code>## Rows: 48,150
-## Columns: 10
-## $ cve_id         &lt;chr&gt; &quot;CVE-2024-56020&quot;, &quot;CVE-2024-56021&quot;, &quot;CVE-2024-11846&quot;, &quot;…
-## $ published_date &lt;date&gt; 2025-01-01, 2025-01-01, 2025-01-01, 2025-01-01, 2025-0…
-## $ last_modified  &lt;date&gt; 2026-06-17, 2026-06-17, 2026-06-17, 2026-06-17, 2026-0…
-## $ vuln_status    &lt;chr&gt; &quot;Deferred&quot;, &quot;Deferred&quot;, &quot;Analyzed&quot;, &quot;Analyzed&quot;, &quot;Deferr…
-## $ cvss_score     &lt;dbl&gt; 6.5, 6.5, 6.1, 7.5, 10.0, 4.3, 5.4, 5.4, 4.8, 5.9, 4.7,…
-## $ cvss_version   &lt;chr&gt; &quot;3.1&quot;, &quot;3.1&quot;, &quot;3.1&quot;, &quot;3.1&quot;, &quot;3.1&quot;, &quot;3.1&quot;, &quot;3.1&quot;, &quot;3.1&quot;,…
-## $ cvss_source    &lt;chr&gt; &quot;audit@patchstack.com&quot;, &quot;audit@patchstack.com&quot;, &quot;134c70…
-## $ cvss_type      &lt;chr&gt; &quot;Secondary&quot;, &quot;Secondary&quot;, &quot;Secondary&quot;, &quot;Primary&quot;, &quot;Seco…
-## $ severity       &lt;chr&gt; &quot;Medium&quot;, &quot;Medium&quot;, &quot;Medium&quot;, &quot;High&quot;, &quot;Critical&quot;, &quot;Medi…
-## $ has_cvss       &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, T…</code></pre>
-<pre class="r"><code>head(nvd_clean)</code></pre>
-<pre><code>## # A tibble: 6 × 10
-##   cve_id        published_date last_modified vuln_status cvss_score cvss_version
-##   &lt;chr&gt;         &lt;date&gt;         &lt;date&gt;        &lt;chr&gt;            &lt;dbl&gt; &lt;chr&gt;       
-## 1 CVE-2024-560… 2025-01-01     2026-06-17    Deferred           6.5 3.1         
-## 2 CVE-2024-560… 2025-01-01     2026-06-17    Deferred           6.5 3.1         
-## 3 CVE-2024-118… 2025-01-01     2026-06-17    Analyzed           6.1 3.1         
-## 4 CVE-2025-0168 2025-01-01     2026-06-17    Analyzed           7.5 3.1         
-## 5 CVE-2024-568… 2025-01-02     2026-06-17    Deferred          10   3.1         
-## 6 CVE-2025-222… 2025-01-02     2026-06-17    Deferred           4.3 3.1         
-## # ℹ 4 more variables: cvss_source &lt;chr&gt;, cvss_type &lt;chr&gt;, severity &lt;chr&gt;,
-## #   has_cvss &lt;lgl&gt;</code></pre>
-</div>
-<div id="preliminary-cleaning-summary" class="section level2">
-<h2>14. Preliminary Cleaning Summary</h2>
-<pre class="r"><code>nvd_clean %&gt;%
-  summarise(
-    total_records = n(),
-    unique_cves = n_distinct(cve_id),
-    duplicate_ids = sum(duplicated(cve_id)),
-    scored_records = sum(has_cvss),
-    missing_cvss = sum(!has_cvss),
-    percent_missing = round(mean(!has_cvss) * 100, 2),
-    average_cvss = mean(cvss_score, na.rm = TRUE),
-    median_cvss = median(cvss_score, na.rm = TRUE)
-  ) %&gt;%
-  print(width = Inf)</code></pre>
+parse_entry(entries[1])</code></pre>
 <pre><code>## # A tibble: 1 × 8
-##   total_records unique_cves duplicate_ids scored_records missing_cvss
-##           &lt;int&gt;       &lt;int&gt;         &lt;int&gt;          &lt;int&gt;        &lt;int&gt;
-## 1         48150       48150             0          47253          897
-##   percent_missing average_cvss median_cvss
-##             &lt;dbl&gt;        &lt;dbl&gt;       &lt;dbl&gt;
-## 1            1.86         6.90         6.9</code></pre>
-<pre class="r"><code>nvd_clean %&gt;%
-  count(cvss_version, sort = TRUE) %&gt;%
-  mutate(percent = round(n / sum(n) * 100, 2))</code></pre>
-<pre><code>## # A tibble: 4 × 3
-##   cvss_version     n percent
-##   &lt;chr&gt;        &lt;int&gt;   &lt;dbl&gt;
-## 1 3.1          44521   92.5 
-## 2 4.0           1867    3.88
-## 3 &lt;NA&gt;           897    1.86
-## 4 3.0            865    1.8</code></pre>
-<pre class="r"><code>nvd_clean %&gt;%
-  count(severity, sort = TRUE) %&gt;%
-  mutate(percent = round(n / sum(n) * 100, 2))</code></pre>
-<pre><code>## # A tibble: 6 × 3
-##   severity     n percent
-##   &lt;chr&gt;    &lt;int&gt;   &lt;dbl&gt;
-## 1 Medium   22499   46.7 
-## 2 High     17015   35.3 
-## 3 Critical  6492   13.5 
-## 4 Low       1240    2.58
-## 5 &lt;NA&gt;       897    1.86
-## 6 None         7    0.01</code></pre>
-<p>The cleaned dataset contains 48,150 unique vulnerabilities with no
-duplicate CVE identifiers. Approximately 98.14% have available CVSS
-scores, while 897 records remain unscored. Nearly half of all
-vulnerabilities are classified as High or Critical severity.</p>
+##   cve_id    vendor_product name_desc cwe   ransomware action date_added due_date
+##   &lt;chr&gt;     &lt;chr&gt;          &lt;chr&gt;     &lt;chr&gt; &lt;chr&gt;      &lt;chr&gt;  &lt;chr&gt;      &lt;chr&gt;   
+## 1 CVE-2026… Rejetto | HTT… Rejetto … CWE-… Unknown    Apply… 2026-11-30 2026-12…</code></pre>
 </div>
-<div id="nvd-data-validation" class="section level2">
-<h2>15. NVD Data Validation</h2>
-<pre class="r"><code>nvd_validation &lt;- tibble(
-
-  check = c(
-    &quot;Duplicate CVE IDs&quot;,
-    &quot;Invalid CVE ID format&quot;,
-    &quot;Missing publication dates&quot;,
-    &quot;Publication dates outside 2025&quot;,
-    &quot;Missing modification dates&quot;,
-    &quot;Modification dates before publication&quot;,
-    &quot;CVSS scores outside 0-10&quot;,
-    &quot;Invalid CVSS versions&quot;,
-    &quot;Scored records missing severity&quot;,
-    &quot;Rejected vulnerabilities remaining&quot;,
-    &quot;Missing CVSS scores&quot;
-  ),
-
-  observations = c(
-
-    sum(duplicated(nvd_clean$cve_id)),
-
-    sum(
-      is.na(nvd_clean$cve_id) |
-      !str_detect(nvd_clean$cve_id,
-                  &quot;^CVE-[0-9]{4}-[0-9]{4,}$&quot;)
-    ),
-
-    sum(is.na(nvd_clean$published_date)),
-
-    sum(
-      nvd_clean$published_date &lt; as.Date(&quot;2025-01-01&quot;) |
-      nvd_clean$published_date &gt; as.Date(&quot;2025-12-31&quot;),
-      na.rm = TRUE
-    ),
-
-    sum(is.na(nvd_clean$last_modified)),
-
-    sum(
-      nvd_clean$last_modified &lt; nvd_clean$published_date,
-      na.rm = TRUE
-    ),
-
-    sum(
-      nvd_clean$cvss_score &lt; 0 |
-      nvd_clean$cvss_score &gt; 10,
-      na.rm = TRUE
-    ),
-
-    sum(
-      nvd_clean$has_cvss &amp;
-      !nvd_clean$cvss_version %in% c(&quot;2.0&quot;, &quot;3.0&quot;, &quot;3.1&quot;, &quot;4.0&quot;)
-    ),
-
-    sum(
-      nvd_clean$has_cvss &amp;
-      is.na(nvd_clean$severity)
-    ),
-
-    sum(nvd_clean$vuln_status == &quot;Rejected&quot;, na.rm = TRUE),
-
-    sum(is.na(nvd_clean$cvss_score))
+<div id="scrape-every-page" class="section level1">
+<h1>scrape every page</h1>
+<pre class="r"><code>scrape_page &lt;- function(n) {
+  Sys.sleep(2)
+  read_html(url(paste0(base_url, &quot;?page=&quot;, n)), encoding = &quot;UTF-8&quot;) |&gt;
+    html_elements(&quot;.c-view__row&quot;) |&gt; map(parse_entry) |&gt; list_rbind()
+}
+kev_raw &lt;- map(0:(n_pages - 1), scrape_page, .progress = TRUE) |&gt; list_rbind()</code></pre>
+<pre><code>## ■ 1% | ETA: 4m ■■ 2% | ETA: 4m ■■ 3% | ETA: 4m ■■ 4% | ETA: 4m ■■■ 5% | ETA: 4m
+## ■■■ 7% | ETA: 4m ■■■ 8% | ETA: 4m ■■■■ 9% | ETA: 4m ■■■■ 10% | ETA: 4m ■■■■ 11%
+## | ETA: 4m ■■■■■ 12% | ETA: 4m ■■■■■ 13% | ETA: 4m ■■■■■ 14% | ETA: 3m ■■■■■■
+## 15% | ETA: 3m ■■■■■■ 16% | ETA: 3m ■■■■■■ 18% | ETA: 3m ■■■■■■■ 19% | ETA: 3m
+## ■■■■■■■ 20% | ETA: 3m ■■■■■■■ 21% | ETA: 3m ■■■■■■■■ 22% | ETA: 3m ■■■■■■■■ 23%
+## | ETA: 3m ■■■■■■■■ 24% | ETA: 3m ■■■■■■■■■ 25% | ETA: 3m ■■■■■■■■■ 26% | ETA:
+## 3m ■■■■■■■■■ 27% | ETA: 3m ■■■■■■■■■■ 29% | ETA: 3m ■■■■■■■■■■ 30% | ETA: 3m
+## ■■■■■■■■■■ 31% | ETA: 3m ■■■■■■■■■■■ 32% | ETA: 3m ■■■■■■■■■■■ 33% | ETA: 3m
+## ■■■■■■■■■■■ 34% | ETA: 3m ■■■■■■■■■■■■ 35% | ETA: 3m ■■■■■■■■■■■■ 36% | ETA: 3m
+## ■■■■■■■■■■■■ 37% | ETA: 3m ■■■■■■■■■■■■■ 38% | ETA: 3m ■■■■■■■■■■■■■ 40% | ETA:
+## 3m ■■■■■■■■■■■■■ 41% | ETA: 3m ■■■■■■■■■■■■■■ 42% | ETA: 2m ■■■■■■■■■■■■■■ 43%
+## | ETA: 2m ■■■■■■■■■■■■■■ 44% | ETA: 2m ■■■■■■■■■■■■■■■ 45% | ETA: 2m
+## ■■■■■■■■■■■■■■■ 46% | ETA: 2m ■■■■■■■■■■■■■■■ 47% | ETA: 2m ■■■■■■■■■■■■■■■■
+## 48% | ETA: 2m ■■■■■■■■■■■■■■■■ 49% | ETA: 2m ■■■■■■■■■■■■■■■■ 51% | ETA: 2m
+## ■■■■■■■■■■■■■■■■ 52% | ETA: 2m ■■■■■■■■■■■■■■■■■ 53% | ETA: 2m
+## ■■■■■■■■■■■■■■■■■ 54% | ETA: 2m ■■■■■■■■■■■■■■■■■ 55% | ETA: 2m
+## ■■■■■■■■■■■■■■■■■■ 56% | ETA: 2m ■■■■■■■■■■■■■■■■■■ 57% | ETA: 2m
+## ■■■■■■■■■■■■■■■■■■ 58% | ETA: 2m ■■■■■■■■■■■■■■■■■■■ 59% | ETA: 2m
+## ■■■■■■■■■■■■■■■■■■■ 60% | ETA: 2m ■■■■■■■■■■■■■■■■■■■ 62% | ETA: 2m
+## ■■■■■■■■■■■■■■■■■■■■ 63% | ETA: 2m ■■■■■■■■■■■■■■■■■■■■ 64% | ETA: 2m
+## ■■■■■■■■■■■■■■■■■■■■ 65% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■ 66% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■ 67% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■ 68% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■■ 69% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■ 70% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■■ 71% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■ 73% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■■■ 74% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■ 75% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■■■■ 76% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■■ 77% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■■■■ 78% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■■■ 79% | ETA: 1m
+## ■■■■■■■■■■■■■■■■■■■■■■■■■ 80% | ETA: 1m ■■■■■■■■■■■■■■■■■■■■■■■■■ 81% | ETA:
+## 47s ■■■■■■■■■■■■■■■■■■■■■■■■■■ 82% | ETA: 44s ■■■■■■■■■■■■■■■■■■■■■■■■■■ 84% |
+## ETA: 42s ■■■■■■■■■■■■■■■■■■■■■■■■■■ 85% | ETA: 39s ■■■■■■■■■■■■■■■■■■■■■■■■■■■
+## 86% | ETA: 36s ■■■■■■■■■■■■■■■■■■■■■■■■■■■ 87% | ETA: 33s
+## ■■■■■■■■■■■■■■■■■■■■■■■■■■■ 88% | ETA: 31s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 89% |
+## ETA: 28s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 90% | ETA: 25s
+## ■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 91% | ETA: 22s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 92% |
+## ETA: 19s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 93% | ETA: 17s
+## ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 95% | ETA: 14s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 96%
+## | ETA: 11s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 97% | ETA: 8s
+## ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ 98% | ETA: 6s ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■
+## 99% | ETA: 3s</code></pre>
+<pre class="r"><code>nrow(kev_raw)</code></pre>
+<pre><code>## [1] 1810</code></pre>
+<pre class="r"><code>official &lt;- read_csv(url(&quot;https://www.cisa.gov/sites/default/files/csv/known_exploited_vulnerabilities.csv&quot;))</code></pre>
+<pre><code>## Rows: 1810 Columns: 12
+## ── Column specification ────────────────────────────────────────────────────────
+## Delimiter: &quot;,&quot;
+## chr  (10): cveID, vendorProject, product, vulnerabilityName, shortDescriptio...
+## date  (2): dateAdded, dueDate
+## 
+## ℹ Use `spec()` to retrieve the full column specification for this data.
+## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
+<pre class="r"><code>nrow(official)</code></pre>
+<pre><code>## [1] 1810</code></pre>
+<pre class="r"><code>missing &lt;- anti_join(official, kev_raw, by = c(&quot;cveID&quot; = &quot;cve_id&quot;))
+nrow(missing)</code></pre>
+<pre><code>## [1] 23</code></pre>
+<pre class="r"><code>missing |&gt; select(cveID, vendorProject, dateAdded)</code></pre>
+<pre><code>## # A tibble: 23 × 3
+##    cveID          vendorProject     dateAdded 
+##    &lt;chr&gt;          &lt;chr&gt;             &lt;date&gt;    
+##  1 CVE-2021-27137 DD-WRT            2026-07-21
+##  2 CVE-2026-20128 Cisco             2026-04-20
+##  3 CVE-2025-31277 Apple             2026-03-20
+##  4 CVE-2026-21385 Qualcomm          2026-03-03
+##  5 CVE-2026-21533 Microsoft         2026-02-10
+##  6 CVE-2026-21519 Microsoft         2026-02-10
+##  7 CVE-2026-21514 Microsoft         2026-02-10
+##  8 CVE-2025-31125 Vite              2026-01-22
+##  9 CVE-2025-6205  Dassault Systèmes 2025-10-28
+## 10 CVE-2013-3918  Microsoft         2025-10-06
+## # ℹ 13 more rows</code></pre>
+</div>
+<div id="add-cves-site-skipped" class="section level1">
+<h1>add CVEs site skipped</h1>
+<pre class="r"><code>extra &lt;- missing |&gt;
+  transmute(
+    cve_id         = cveID,
+    vendor_product = paste(vendorProject, product, sep = &quot; | &quot;),
+    name_desc      = paste(vulnerabilityName, shortDescription, sep = &quot;: &quot;),
+    cwe            = cwes,
+    ransomware     = knownRansomwareCampaignUse,
+    action         = requiredAction,
+    date_added     = as.character(dateAdded),
+    due_date       = as.character(dueDate)
   )
-)
-
-nvd_validation &lt;- nvd_validation %&gt;%
+nrow(extra)</code></pre>
+<pre><code>## [1] 23</code></pre>
+<pre class="r"><code>kev_raw &lt;- kev_raw |&gt; mutate(source = &quot;scraped&quot;) |&gt;
+  bind_rows(extra |&gt; mutate(source = &quot;official_csv&quot;)) |&gt;
+  distinct(cve_id, .keep_all = TRUE)
+nrow(kev_raw)</code></pre>
+<pre><code>## [1] 1810</code></pre>
+<pre class="r"><code>count(kev_raw, source)</code></pre>
+<pre><code>## # A tibble: 2 × 2
+##   source           n
+##   &lt;chr&gt;        &lt;int&gt;
+## 1 official_csv    23
+## 2 scraped       1787</code></pre>
+</div>
+<div id="save-the-data" class="section level1">
+<h1>save the data</h1>
+<pre class="r"><code>write_csv(kev_raw, &quot;../data/raw/cisa_kev_raw.csv&quot;)</code></pre>
+</div>
+<div id="part-2-clean-and-validate" class="section level1">
+<h1>part 2: clean and validate</h1>
+</div>
+<div id="clean-the-data" class="section level1">
+<h1>clean the data</h1>
+<pre class="r"><code>kev &lt;- kev_raw |&gt;
+  mutate(across(everything(), str_squish)) |&gt;
+  separate_wider_delim(vendor_product, delim = &quot; | &quot;, names = c(&quot;vendor&quot;, &quot;product&quot;),
+                       too_many = &quot;merge&quot;, too_few = &quot;align_start&quot;) |&gt;
   mutate(
-    status = case_when(
-      check == &quot;Missing CVSS scores&quot; ~ &quot;Documented&quot;,
-      observations == 0 ~ &quot;Pass&quot;,
-      TRUE ~ &quot;Review&quot;
-    )
-  )
-
-print(nvd_validation, n = Inf)</code></pre>
-<pre><code>## # A tibble: 11 × 3
-##    check                                 observations status    
-##    &lt;chr&gt;                                        &lt;int&gt; &lt;chr&gt;     
-##  1 Duplicate CVE IDs                                0 Pass      
-##  2 Invalid CVE ID format                            0 Pass      
-##  3 Missing publication dates                        0 Pass      
-##  4 Publication dates outside 2025                   0 Pass      
-##  5 Missing modification dates                       0 Pass      
-##  6 Modification dates before publication            0 Pass      
-##  7 CVSS scores outside 0-10                         0 Pass      
-##  8 Invalid CVSS versions                            0 Pass      
-##  9 Scored records missing severity                  0 Pass      
-## 10 Rejected vulnerabilities remaining               0 Pass      
-## 11 Missing CVSS scores                            897 Documented</code></pre>
-<p>The cleaned dataset passed all ten data quality checks, with no
-invalid identifiers, duplicate records, incorrect dates, or out-of-range
-severity scores identified. The 897 missing CVSS scores were documented
-rather than treated as validation failures because their retention was
-intentional.</p>
+    vulnerability_name = str_extract(name_desc, &quot;^.*?(?=: )&quot;),
+    description        = str_remove(name_desc, &quot;^.*?: &quot;),
+    cve_id             = str_to_upper(cve_id),
+    date_added         = ymd(date_added),
+    due_date           = ymd(due_date),
+    remediation_days   = as.integer(due_date - date_added),
+    known_ransomware   = ransomware == &quot;Known&quot;,
+    cwe                = na_if(cwe, &quot;&quot;),
+    primary_cwe        = str_extract(cwe, &quot;CWE-\\d+&quot;),
+    cve_year           = as.integer(str_sub(cve_id, 5, 8)),
+    year_added         = year(date_added),
+    in_kev             = TRUE
+  ) |&gt;
+  select(-name_desc) |&gt;
+  distinct(cve_id, .keep_all = TRUE)
+glimpse(kev)</code></pre>
+<pre><code>## Rows: 1,810
+## Columns: 17
+## $ cve_id             &lt;chr&gt; &quot;CVE-2026-61500&quot;, &quot;CVE-2026-125160&quot;, &quot;CVE-2026-1367…
+## $ vendor             &lt;chr&gt; &quot;Rejetto&quot;, &quot;TYPO3&quot;, &quot;Drupal&quot;, &quot;OSGeo&quot;, &quot;OSGeo&quot;, &quot;Mi…
+## $ product            &lt;chr&gt; &quot;HTTP File Server (HFS)&quot;, &quot;TYPO3 CMS&quot;, &quot;Core&quot;, &quot;Geo…
+## $ cwe                &lt;chr&gt; &quot;CWE-338&quot;, &quot;CWE-209&quot;, &quot;CWE-754&quot;, &quot;CWE-863&quot;, &quot;s: CWE…
+## $ ransomware         &lt;chr&gt; &quot;Unknown&quot;, &quot;Unknown&quot;, &quot;Unknown&quot;, &quot;Unknown&quot;, &quot;Unknow…
+## $ action             &lt;chr&gt; &quot;Apply mitigations in accordance with vendor instru…
+## $ date_added         &lt;date&gt; 2026-11-30, 2026-11-30, 2026-11-27, 2026-11-27, 20…
+## $ due_date           &lt;date&gt; 2026-12-03, 2026-12-14, 2026-11-30, 2026-11-30, 20…
+## $ source             &lt;chr&gt; &quot;scraped&quot;, &quot;scraped&quot;, &quot;scraped&quot;, &quot;scraped&quot;, &quot;scrape…
+## $ vulnerability_name &lt;chr&gt; &quot;Rejetto HTTP File Server (HFS) Use of Cryptographi…
+## $ description        &lt;chr&gt; &quot;Rejetto HTTP File Server (HFS) contains a use of c…
+## $ remediation_days   &lt;int&gt; 3, 14, 3, 3, 3, 3, 3, 14, 3, 3, 3, 3, 14, 3, 3, 3, …
+## $ known_ransomware   &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
+## $ primary_cwe        &lt;chr&gt; &quot;CWE-338&quot;, &quot;CWE-209&quot;, &quot;CWE-754&quot;, &quot;CWE-863&quot;, &quot;CWE-91…
+## $ cve_year           &lt;int&gt; 2026, 2026, 2026, 2026, 2026, 2026, 2026, 2026, 202…
+## $ year_added         &lt;dbl&gt; 2026, 2026, 2026, 2026, 2026, 2026, 2026, 2026, 202…
+## $ in_kev             &lt;lgl&gt; TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRU…</code></pre>
 </div>
-<div id="descriptive-statistics" class="section level2">
-<h2>16. Descriptive Statistics</h2>
-<pre class="r"><code>nvd_summary &lt;- nvd_clean %&gt;%
-  summarise(
-    total_vulnerabilities = n(),
-    unique_cves = n_distinct(cve_id),
-    scored_vulnerabilities = sum(has_cvss),
-    missing_scores = sum(!has_cvss),
-    mean_cvss = round(mean(cvss_score, na.rm = TRUE), 2),
-    median_cvss = median(cvss_score, na.rm = TRUE),
-    sd_cvss = round(sd(cvss_score, na.rm = TRUE), 2),
-    min_cvss = min(cvss_score, na.rm = TRUE),
-    max_cvss = max(cvss_score, na.rm = TRUE)
-  )
-
-print(nvd_summary, width = Inf)</code></pre>
-<pre><code>## # A tibble: 1 × 9
-##   total_vulnerabilities unique_cves scored_vulnerabilities missing_scores
-##                   &lt;int&gt;       &lt;int&gt;                  &lt;int&gt;          &lt;int&gt;
-## 1                 48150       48150                  47253            897
-##   mean_cvss median_cvss sd_cvss min_cvss max_cvss
-##       &lt;dbl&gt;       &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
-## 1       6.9         6.9    1.73        0       10</code></pre>
-<pre class="r"><code>nvd_clean %&gt;%
-  count(cvss_version, sort = TRUE) %&gt;%
-  mutate(percent = round(n / sum(n) * 100, 2))</code></pre>
-<pre><code>## # A tibble: 4 × 3
-##   cvss_version     n percent
-##   &lt;chr&gt;        &lt;int&gt;   &lt;dbl&gt;
-## 1 3.1          44521   92.5 
-## 2 4.0           1867    3.88
-## 3 &lt;NA&gt;           897    1.86
-## 4 3.0            865    1.8</code></pre>
-<p>The mean and median CVSS scores were both approximately 6.90, with a
-standard deviation of 1.73. CVSS 3.1 accounted for 92.46% of the cleaned
-dataset, and no CVSS 2.0 scores were ultimately selected.</p>
+<div id="check-vendor-spellings" class="section level1">
+<h1>check vendor spellings</h1>
+<pre class="r"><code>kev |&gt; mutate(key = str_to_lower(vendor)) |&gt;
+  group_by(key) |&gt; filter(n_distinct(vendor) &gt; 1) |&gt; distinct(vendor)</code></pre>
+<pre><code>## # A tibble: 0 × 2
+## # Groups:   key [0]
+## # ℹ 2 variables: key &lt;chr&gt;, vendor &lt;chr&gt;</code></pre>
 </div>
-<div id="exploratory-visualizations" class="section level2">
-<h2>17. Exploratory Visualizations</h2>
-<pre class="r"><code>nvd_clean %&gt;%
-  filter(!is.na(cvss_score)) %&gt;%
-  ggplot(aes(x = cvss_score)) +
-  geom_histogram(
-    binwidth = 0.5,
-    fill = &quot;steelblue&quot;,
-    color = &quot;white&quot;
-  ) +
-  scale_x_continuous(breaks = 0:10) +
-  labs(
-    title = &quot;Distribution of CVSS Severity Scores&quot;,
-    subtitle = &quot;Non-rejected vulnerabilities published in 2025&quot;,
-    x = &quot;CVSS Score&quot;,
-    y = &quot;Number of Vulnerabilities&quot;,
-    caption = &quot;Source: National Vulnerability Database&quot;
-  ) +
-  theme_minimal()</code></pre>
-<p><img role="img" aria-label src="data:image/png;base64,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KCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0gUEDCIAQKSANkQzcIFJAwCIEC0gDZ0A0CBSQMQqCANEA2dINAAQmDECggDZAN3SBQQMIgBApIA2RDNwgUkDAIgQLSANnQDQIFJAxCoIA0QDZ0g0ABCYMQKCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0gUEDCIAQKSANkQzcIFJAwCIEC0gDZ0A0CBSQMQqCANEA2dINAAQmDECggDZAN3SBQQMIgBApIA2RDNwgUkDAIgQLSANnQDQIFJAxCoIA0QDZ0g0ABCYMQKCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0gUEDCIAQKSANkQzcIFJAwCIEC0gDZ0A0CBSQMQqCANEA2dINAAQmDECggDZAN3SBQQMIgBApIA2RDNwgUkDAIgQLSANnQDQIFJAxCoIA0QDZ0g0ABCYMQKCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0gUEDCIAQKSANkQzcIFJAwCIEC0gDZ0A0CBSQMQqCANEA2dINAAQmDECggDZAN3SBQQMIgBApIA2RDNwgUkDAIgQLSANnQDQIFJAxCoIA0QDZ0g0ABCYMQKCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0gUEDCIAQKSANkQzcIFJAwCIEC0gDZ0A0CBSQMQqCANEA2dINAAQmDECggDZAN3SBQQMIgBApIA2RDNwgUkDAIgQLSANnQDQIFJAxCoIA0QDZ0g0ABCYMQKCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0gUEDCIAQKSANkQzcIFJAwCIEC0gDZ0A0CBSQMQqCANEA2dINAAQmDECggDZAN3SBQQMIgBApIA2RDNwgUkDAIgQLSANnQDQIFJAxCoIA0QDZ0g0ABCYMQKCANkA3dIFBAwiAECkgDZEM3CBSQMAiBAtIA2dANAgUkDEKggDRANnSDQAEJgxAoIA2QDd0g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JwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoRmP91AAAGUVJREFUykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdub9MgJwgUkAYIga4c5Glw4fY2DXKCQAFpgBDoykGeBhdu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" alt width="672" /></p>
-<p>The distribution shows that vulnerability severity scores are
-concentrated toward the middle and upper portions of the scoring scale.
-This suggests that organizations may struggle to differentiate
-vulnerabilities using severity alone.</p>
-<pre class="r"><code>nvd_clean %&gt;%
-  mutate(
-    severity = replace_na(severity, &quot;Missing&quot;),
-    severity = factor(
-      severity,
-      levels = c(
-        &quot;Missing&quot;, &quot;None&quot;, &quot;Low&quot;,
-        &quot;Medium&quot;, &quot;High&quot;, &quot;Critical&quot;
-      )
-    )
-  ) %&gt;%
-  ggplot(aes(x = severity, fill = severity)) +
-  geom_bar() +
-  scale_fill_manual(
-    values = c(
-      &quot;Missing&quot; = &quot;gray70&quot;,
-      &quot;None&quot; = &quot;gray85&quot;,
-      &quot;Low&quot; = &quot;#479A70&quot;,
-      &quot;Medium&quot; = &quot;#D4B447&quot;,
-      &quot;High&quot; = &quot;#DF8438&quot;,
-      &quot;Critical&quot; = &quot;#B74141&quot;
-    )
-  ) +
-  labs(
-    title = &quot;Vulnerabilities by Severity&quot;,
-    subtitle = &quot;48,150 non-rejected vulnerabilities&quot;,
-    x = &quot;Severity&quot;,
-    y = &quot;Number of Vulnerabilities&quot;,
-    caption = &quot;Source: National Vulnerability Database&quot;
-  ) +
-  theme_minimal() +
-  theme(legend.position = &quot;none&quot;)</code></pre>
-<p><img role="img" aria-label src="data:image/png;base64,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" alt width="672" /></p>
-<p>Approximately 48.8% of vulnerabilities are classified as High or
-Critical, including 6,492 Critical vulnerabilities. An organization with
-the resources to address only 10% of the full study population could not
-address every Critical vulnerability, highlighting the potential value
-of incorporating exploitation information into prioritization
-decisions.</p>
+<div id="validation-table" class="section level1">
+<h1>validation table</h1>
+<pre class="r"><code>validation &lt;- tibble(
+  check = c(&quot;Rows missing vs site total&quot;, &quot;CVEs missing vs official CISA file&quot;,
+            &quot;Bad CVE ID format&quot;, &quot;Missing vendor or product&quot;, &quot;Missing vulnerability name&quot;,
+            &quot;Date added missing&quot;, &quot;Due date missing&quot;, &quot;Due date before date added&quot;,
+            &quot;Ransomware not Known/Unknown&quot;, &quot;CVE year after year added&quot;,
+            &quot;No CWE listed (info only)&quot;),
+  problems = c(total - nrow(kev),
+               nrow(anti_join(official, kev, by = c(&quot;cveID&quot; = &quot;cve_id&quot;))),
+               sum(!str_detect(kev$cve_id, &quot;^CVE-\\d{4}-\\d{4,}$&quot;)),
+               sum(is.na(kev$vendor) | is.na(kev$product)),
+               sum(is.na(kev$vulnerability_name)),
+               sum(is.na(kev$date_added)), sum(is.na(kev$due_date)),
+               sum(kev$remediation_days &lt; 0, na.rm = TRUE),
+               sum(!kev$ransomware %in% c(&quot;Known&quot;, &quot;Unknown&quot;)),
+               sum(kev$cve_year &gt; kev$year_added, na.rm = TRUE),
+               sum(is.na(kev$cwe))))
+validation</code></pre>
+<pre><code>## # A tibble: 11 × 2
+##    check                              problems
+##    &lt;chr&gt;                                 &lt;int&gt;
+##  1 Rows missing vs site total                0
+##  2 CVEs missing vs official CISA file        0
+##  3 Bad CVE ID format                         0
+##  4 Missing vendor or product                 0
+##  5 Missing vulnerability name                0
+##  6 Date added missing                        0
+##  7 Due date missing                          0
+##  8 Due date before date added                0
+##  9 Ransomware not Known/Unknown              0
+## 10 CVE year after year added                 0
+## 11 No CWE listed (info only)               175</code></pre>
 </div>
-<div id="export-cleaned-nvd-data" class="section level2">
-<h2>18. Export Cleaned NVD Data</h2>
-<pre class="r"><code># Stop if unresolved validation issues remain
-stopifnot(!any(nvd_validation$status == &quot;Review&quot;))
-
-# Confirm expected record counts
-stopifnot(
-  nrow(nvd_clean) ==
-    sum(nvd_data$vuln_status != &quot;Rejected&quot;)
-)
-
-stopifnot(
-  n_distinct(nvd_clean$cve_id) == nrow(nvd_clean)
-)
-
-# Identify project directory
-project_root &lt;- rprojroot::find_root(
-  rprojroot::is_git_root
-)
-
-# Create processed data folder
-processed_dir &lt;- file.path(
-  project_root, &quot;data&quot;, &quot;processed&quot;
-)
-
-dir.create(
-  processed_dir,
-  recursive = TRUE,
-  showWarnings = FALSE
-)
-
-# Export cleaned dataset
-write_csv(
-  nvd_clean,
-  file.path(processed_dir, &quot;nvd_clean.csv&quot;)
-)
-
-# Export validation table
-write_csv(
-  nvd_validation,
-  file.path(processed_dir, &quot;nvd_validation.csv&quot;)
-)
-
-# Export descriptive statistics
-write_csv(
-  nvd_summary,
-  file.path(processed_dir, &quot;nvd_summary.csv&quot;)
-)
-
-# Verify files were created
-list.files(processed_dir)</code></pre>
-<pre><code>## [1] &quot;nvd_clean.csv&quot;      &quot;nvd_summary.csv&quot;    &quot;nvd_validation.csv&quot;
-## [4] &quot;README.md&quot;</code></pre>
-<p>The cleaned dataset, validation results, and descriptive statistics
-were exported as CSV files. The cleaned NVD dataset will serve as the
-foundation for merging EPSS and CISA KEV data using the unique CVE
-identifier.</p>
+<div id="summary" class="section level1">
+<h1>summary</h1>
+<pre class="r"><code>kev |&gt; summarise(cves = n(), vendors = n_distinct(vendor),
+                 pct_ransomware = mean(known_ransomware) * 100,
+                 median_days_to_fix = median(remediation_days))</code></pre>
+<pre><code>## # A tibble: 1 × 4
+##    cves vendors pct_ransomware median_days_to_fix
+##   &lt;int&gt;   &lt;int&gt;          &lt;dbl&gt;              &lt;dbl&gt;
+## 1  1810     304             20                 21</code></pre>
+<pre class="r"><code>kev |&gt; count(vendor, sort = TRUE) |&gt; head(10)</code></pre>
+<pre><code>## # A tibble: 10 × 2
+##    vendor        n
+##    &lt;chr&gt;     &lt;int&gt;
+##  1 Microsoft   391
+##  2 Cisco       104
+##  3 Apple        96
+##  4 Adobe        83
+##  5 Google       77
+##  6 Oracle       46
+##  7 Apache       43
+##  8 Ivanti       38
+##  9 Fortinet     32
+## 10 Linux        32</code></pre>
 </div>
-<div id="limitations" class="section level2">
-<h2>Limitations</h2>
-<p>CVSS measures technical vulnerability severity rather than the
-probability of exploitation. Differences between CVSS versions and
-assessment sources may affect score comparability. Additionally, NVD
-records are regularly updated, meaning future API requests may produce
-different results. These limitations support incorporating EPSS and CISA
-KEV data into the vulnerability prioritization analysis.</p>
+<div id="save-clean-data" class="section level1">
+<h1>save clean data</h1>
+<pre class="r"><code>write_csv(kev, &quot;../data/processed/cisa_kev_clean.csv&quot;)
+write_csv(validation, &quot;../data/processed/cisa_kev_validation.csv&quot;)</code></pre>
 </div>
 
 
