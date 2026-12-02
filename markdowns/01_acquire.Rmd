@@ -12,20 +12,35 @@ knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
 
 ## Source 1: National Vulnerability Database (NVD) (API)
 
+URL: https://nvd.nist.gov/developers/vulnerabilities 
+
 What one row is: one vulnerability (CVE)
 
 ## Source 2: Known Exploited Vulnerabilities (KEV) Catalog (Web Scraping)
+
+URL:https://www.cisa.gov/known-exploited-vulnerabilities-catalog 
 
 What one row is: one vulnerability (CVE) that CISA has confirmed is being actively exploited
 
 ## Source 3: Exploit Prediction Scoring System (EPSS) (API)
 
-What one row is: [ ]
+URL: https://www.first.org/epss/data 
 
-## Source 3: Microsoft Security Update Guide (LLM Extraction)
+What one row is: One unique CVE with its predicted exploitation probability, percentile, and snapshot date 
 
-What one row is: [ ]
+## Source 4: Microsoft Security Update Guide (LLM Extraction)
+
+URL: https://msrc.microsoft.com/update-guide/en-us/ 
+
+What one row is: One CVE advisory with extracted vulnerability and remediation information 
 
 ## Save the raw data
 
-Write each source to `../data/raw/`.
+Source 1:
+
+Source 2: `../data/raw/cisa_kev_raw.csv`
+
+Source 3: `../data/raw/epss_raw.csv`
+
+Source 4: `../data/raw/msrc_raw_2025.rds`
+
