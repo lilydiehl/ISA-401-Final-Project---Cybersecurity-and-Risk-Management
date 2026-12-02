@@ -36,7 +36,7 @@ What one row is: One CVE advisory with extracted vulnerability and remediation i
 
 ## Save the raw data
 
-Source 1:
+Source 1: `../data/raw/nvd_raw_2025.rds`
 
 Source 2: `../data/raw/cisa_kev_raw.csv`
 
