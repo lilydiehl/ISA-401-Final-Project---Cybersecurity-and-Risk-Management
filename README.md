@@ -1,22 +1,6 @@
 # Cybersecurity and Risk Management
 
-ISA 401 Final Project, Fall 2026, Team 11, Section A and B
-
-<!--
-How to use this template (delete this comment block once your team is set up):
-
-1. One teammate clicks "Use this template" > "Create a new repository" on GitHub.
-   Owner: that teammate. Name: something descriptive (for example, ohio-housing-affordability).
-   Visibility: Public.
-2. That teammate opens Settings > Collaborators and adds every other team member.
-3. Every team member clones the new repository in GitHub Desktop (File > Clone repository)
-   to M:\isa401\ and opens project.Rproj in RStudio.
-4. Replace every [bracketed] placeholder below. Keep the headings: they follow the
-   Project page on Canvas, and this README is the index of your final submission.
-
-Never commit API keys. Keep them in a .Renviron file in this folder (already in .gitignore).
--->
-
+ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 ## Submission
 
 | Item | Link |
@@ -30,34 +14,34 @@ Never commit API keys. Keep them in a .Renviron file in this folder (already in 
 | Member | What I built | Portfolio project entry |
 |---|---|---|
 | Lily Diehl | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
-| Savannah Grubbs | [ ] | [ ] |
-| Megan Watson | [ ] | [ ] |
-
+EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | [GitHub Portfolio link pending] |
+| Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, and Tableau visualizations | [GitHub Portfolio link pending] |
 Each member adds this project to their own portfolio site, in their own words, with a link
 back to this repository and the dashboard, and updates the Skills section of their portfolio
 and of their `business_intelligence` README with skills they used in this project.
 
 ## The Question
 
-When security teams can only fix a fraction of their vulnerabilities, does adding actual exploitation (CISA KEV) and predicted exploitation (EPSS) to CVSS severity scores change which ones get fixed first, and does a severity-only approach miss real risk?
+How does incorporating documented exploitation evidence and predictive threat intelligence into traditional vulnerability severity assessments change remediation priorities when resources are limited?
 
-Teams face far more vulnerabilities than they can patch, and most still rank by CVSS even though few vulnerabilities are ever exploited. Putting effort in the wrong place leaves attackers' actual targets open.
+Security teams often face more vulnerabilities than they can remediate with available resources. Although CVSS measures technical severity, it does not directly measure the likelihood of exploitation. Incorporating additional threat intelligence may help identify vulnerabilities that warrant greater remediation priority.
 
-No single dataset answers this. We build our own by joining four sources on CVE ID: NVD severity scores (API), the CISA KEV catalog (web scraped), EPSS predictions (API), and Microsoft Security Update Guide details extracted with an LLM. Together they let us simulate 10%, 20%, and 30% patching budgets and compare what each method catches or misses.
+To investigate this question, we integrate four data sources using CVE identifiers: NVD severity scores, CISA KEV documented exploitation evidence, FIRST EPSS predicted exploitation probabilities, and Microsoft MSRC advisory information supplemented by structured LLM extraction.
+
+We compare remediation prioritization strategies under hypothetical capacity constraints of 10%, 20%, and 30% to evaluate how incorporating exploitation intelligence changes vulnerability selection and the identification of documented exploitation risk.
 
 ## Data Sources
 
-At least three real-world sources, collected with at least two methods (web scraping, API,
-LLM extraction from text).
+This project integrates four real-world data sources using multiple acquisition methods, including API access, web scraping, official data downloads, and structured LLM extraction.
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
-
 | National Vulnerability Database (NVD) | https://nvd.nist.gov/developers/vulnerabilities | API access | One vulnerability identified by its CVE ID | `markdowns/01_nvd_acquisition_cleaning.Rmd` |
-| Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web scraping | One CVE included in the Known Exploited Vulnerabilities catalog | `markdowns/01_cisa_kev_scraping_cleaning.Rmd` |
-| Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | Public API and official daily CSV download | One unique CVE with its predicted exploitation probability, percentile, and snapshot date | `markdowns/01_epss_acquisition_cleaning.Rmd` |
-| Microsoft Security Update Guide (MSRC) | https://msrc.microsoft.com/update-guide/en-us/ | Structured LLM extraction | One CVE advisory with extracted vulnerability and remediation information | `markdowns/01_msrc_extraction_cleaning.Rmd` |
+| CISA Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web scraping | One CVE included in the Known Exploited Vulnerabilities catalog | `markdowns/01_cisa_kev_scraping_cleaning.Rmd` |
+| FIRST Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | Public API and official daily CSV download | One unique CVE with its predicted exploitation probability, percentile, and snapshot date | `markdowns/01_epss_acquisition_cleaning.Rmd` |
+| Microsoft Security Response Center (MSRC) Security Update Guide | https://msrc.microsoft.com/update-guide/en-us/ | Advisory data acquisition and structured LLM extraction | One unique CVE with consolidated advisory information and structured extraction results where available | `markdowns/01_msrc_extraction_cleaning.Rmd` |
 
+Structured LLM extraction was conducted on a sample of 50 Microsoft advisory vulnerabilities. The remaining Microsoft advisory records were retained without structured LLM extraction.
 
 ## Pipeline
 
@@ -77,6 +61,7 @@ Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/
 1. R version: [4.x.x]. Packages: [list them, or point to the setup chunk that installs them].
 2. API credentials: FIRST EPSS, CISA KEV, and Microsoft MSRC do not require private API credentials for the acquisition methods used in this project. If an NVD API key is used, it must be stored locally in a `.Renviron` file excluded from version control through `.gitignore`. Never commit private API credentials to the repository.
 3. Knit the four individual acquisition and cleaning R Markdown files listed in the Pipeline section, followed by `03_merge.Rmd` and `04_validate.Rmd`.
+
 ## The Final Dataset
 
 **File:** `data/processed/master_vulnerabilities.csv`
@@ -123,8 +108,8 @@ Independent verification confirmed 48,150 unique CVE identifiers, zero duplicate
 | `cvss_type` | Character | Primary or secondary CVSS assessment designation | NVD |
 | `severity` | Character | Vulnerability severity classification | NVD |
 | `has_cvss` | Logical | Indicates whether a CVSS score is available | NVD |
-| `epss_score` | Numeric | Predicted probability of exploitation within 30 days | EPSS |
-| `epss_percentile` | Numeric | Relative exploitation probability percentile | EPSS |
+| `epss_score` | Numeric | Predicted probability of exploitation in the wild within the next 30 days, expressed from 0 to 1 | EPSS |
+| `epss_percentile` | Numeric | Relative ranking of exploitation probability among vulnerabilities scored by EPSS, expressed from 0 to 1 | EPSS |
 | `epss_date` | Date | EPSS prediction snapshot date | EPSS |
 | `kev_vendor` | Character | Vendor associated with the vulnerability | CISA KEV |
 | `kev_product` | Character | Affected product | CISA KEV |
@@ -137,11 +122,11 @@ Independent verification confirmed 48,150 unique CVE identifiers, zero duplicate
 | `kev_vulnerability_name` | Character | Vulnerability name | CISA KEV |
 | `kev_description` | Character | Vulnerability description | CISA KEV |
 | `kev_remediation_days` | Numeric | Number of days between catalog addition and remediation deadline | CISA KEV |
-| `kev_known_ransomware` | Logical | Indicator of reported ransomware association | CISA KEV |
+| `kev_known_ransomware` | Logical | TRUE if CISA reports known ransomware use; FALSE if ransomware use is classified as unknown; missing for vulnerabilities outside the catalog | CISA KEV |
 | `kev_primary_cwe` | Character | Primary weakness identifier selected during processing | CISA KEV |
 | `kev_cve_year` | Numeric | Year contained in the CVE identifier | CISA KEV |
 | `kev_year_added` | Numeric | Year added to the KEV catalog | CISA KEV |
-| `in_kev` | Logical | TRUE if the CVE appears in the CISA KEV catalog; FALSE otherwise | Derived from CISA KEV |
+| `in_kev` | Logical | TRUE if the CVE appears in the CISA KEV catalog; FALSE otherwise. Absence does not establish that exploitation has never occurred | Derived from CISA KEV |
 | `advisory_months` | Character | Months associated with Microsoft advisory records | MSRC |
 | `msrc_title` | Character | Microsoft vulnerability advisory title | MSRC |
 | `narrative_text` | Character | Narrative advisory information | MSRC |
