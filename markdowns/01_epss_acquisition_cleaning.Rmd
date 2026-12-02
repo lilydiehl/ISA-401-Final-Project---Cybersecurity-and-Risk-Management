@@ -17,7 +17,7 @@ Source: FIRST Exploit Prediction Scoring System (EPSS)
 
 Website: https://www.first.org/epss/data
 
-Acquisition Method: API access
+Acquisition Method: Public API access and official daily CSV download
 
 Purpose: Obtain predicted exploitation probabilities and
 percentile rankings for cybersecurity vulnerabilities.
@@ -83,4 +83,163 @@ epss_clean <- epss_raw %>%
 
 head(epss_clean)
 str(epss_clean)
+```
+
+
+# 5. Acquire Complete EPSS Dataset
+
+The FIRST EPSS API was initially tested using ten records.
+For the full analysis, the official daily CSV feed is used
+because FIRST recommends this method for bulk acquisition.
+
+The December 1, 2026 snapshot is selected to ensure
+consistent and reproducible exploitation predictions.
+
+```{r full_acquisition}
+snapshot_date <- as.Date("2026-12-01")
+
+epss_full_url <- paste0(
+  "https://epss.empiricalsecurity.com/epss_scores-",
+  snapshot_date,
+  ".csv.gz"
+)
+
+epss_full_raw <- read_csv(
+  epss_full_url,
+  comment = "#",
+  show_col_types = FALSE
+)
+
+head(epss_full_raw)
+dim(epss_full_raw)
+str(epss_full_raw)
+```
+
+
+# 6. Clean Complete EPSS Dataset
+
+Standardize CVE identifiers, ensure appropriate data
+types, and add the EPSS prediction snapshot date.
+
+```{r clean_full_data}
+epss_full_clean <- epss_full_raw %>%
+  transmute(
+    cve_id = toupper(trimws(cve)),
+    epss_score = as.numeric(epss),
+    epss_percentile = as.numeric(percentile),
+    epss_date = snapshot_date
+  )
+
+head(epss_full_clean)
+dim(epss_full_clean)
+str(epss_full_clean)
+```
+
+
+# 7. Validate EPSS Data
+
+Check the cleaned dataset for missing values,
+duplicate CVE identifiers, invalid scores,
+invalid identifiers, and inconsistent dates.
+
+```{r validate_full_data}
+epss_validation <- tibble(
+  validation_check = c(
+    "Missing CVE identifiers",
+    "Duplicate CVE identifiers",
+    "Invalid CVE identifiers",
+    "Missing EPSS scores",
+    "EPSS scores outside valid range",
+    "Missing percentiles",
+    "Percentiles outside valid range",
+    "Missing snapshot dates",
+    "Incorrect snapshot dates"
+  ),
+  violations = c(
+    sum(is.na(epss_full_clean$cve_id) |
+          epss_full_clean$cve_id == ""),
+    sum(duplicated(epss_full_clean$cve_id)),
+    sum(!grepl("^CVE-[0-9]{4}-[0-9]{4,}$",
+               epss_full_clean$cve_id)),
+    sum(is.na(epss_full_clean$epss_score)),
+    sum(epss_full_clean$epss_score < 0 |
+          epss_full_clean$epss_score > 1,
+        na.rm = TRUE),
+    sum(is.na(epss_full_clean$epss_percentile)),
+    sum(epss_full_clean$epss_percentile < 0 |
+          epss_full_clean$epss_percentile > 1,
+        na.rm = TRUE),
+    sum(is.na(epss_full_clean$epss_date)),
+    sum(epss_full_clean$epss_date != snapshot_date,
+        na.rm = TRUE)
+  )
+) %>%
+  mutate(
+    status = ifelse(violations == 0, "Pass", "Review")
+  )
+
+epss_validation
+```
+
+
+# 8. Descriptive Statistics
+
+Summarize the distribution of predicted exploitation
+probabilities and percentile rankings.
+
+```{r descriptive_statistics}
+epss_summary <- epss_full_clean %>%
+  summarise(
+    total_vulnerabilities = n(),
+    mean_epss = mean(epss_score),
+    median_epss = median(epss_score),
+    minimum_epss = min(epss_score),
+    maximum_epss = max(epss_score),
+    sd_epss = sd(epss_score),
+    mean_percentile = mean(epss_percentile),
+    median_percentile = median(epss_percentile)
+  )
+
+epss_summary
+```
+
+
+# 9. Export EPSS Data
+
+Save the raw data, cleaned data, validation results,
+and descriptive statistics to the shared project
+repository for reproducibility and integration.
+
+```{r export_data}
+project_root <- rprojroot::find_root(
+  rprojroot::is_git_root
+)
+
+raw_dir <- file.path(project_root, "data", "raw")
+
+processed_dir <- file.path(
+  project_root, "data", "processed"
+)
+
+stopifnot(all(epss_validation$violations == 0))
+
+write_csv(
+  epss_full_raw,
+  file.path(raw_dir, "epss_raw.csv")
+)
+
+write_csv(
+  epss_full_clean,
+  file.path(processed_dir, "epss_clean.csv")
+)
+
+write_csv(
+  epss_validation,
+  file.path(processed_dir, "epss_validation.csv")
+)
+
+write_csv(
+  epss_summary,
+  file.path(processed_dir, "epss_summary.csv")
+)
 ```

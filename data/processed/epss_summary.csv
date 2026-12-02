@@ -1,0 +1,2 @@
+total_vulnerabilities,mean_epss,median_epss,minimum_epss,maximum_epss,sd_epss,mean_percentile,median_percentile
+416103,0.025742620865506858,0.00598,4.6e-4,0.99999,0.08776552803743186,0.5000049999639512,0.5

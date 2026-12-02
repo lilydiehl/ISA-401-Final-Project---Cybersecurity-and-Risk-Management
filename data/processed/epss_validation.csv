@@ -1,0 +1,10 @@
+validation_check,violations,status
+Missing CVE identifiers,0,Pass
+Duplicate CVE identifiers,0,Pass
+Invalid CVE identifiers,0,Pass
+Missing EPSS scores,0,Pass
+EPSS scores outside valid range,0,Pass
+Missing percentiles,0,Pass
+Percentiles outside valid range,0,Pass
+Missing snapshot dates,0,Pass
+Incorrect snapshot dates,0,Pass
