@@ -16,7 +16,7 @@ ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 |---|---|---|
 | Lily Diehl | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
 | Savannah Grubbs | EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | [GitHub Portfolio link pending] |
-| Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, and Tableau visualizations | https://github.com/megwatson8/portfolio.git |
+| Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, README documentation, and Tableau visualizations | https://github.com/megwatson8/portfolio.git |
 
 Each member adds this project to their own portfolio site, in their own words, with a link
 back to this repository and the dashboard, and updates the Skills section of their portfolio
@@ -61,7 +61,7 @@ Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/
 
 ## How to Reproduce
 
-1. R version: [4.x.x]. Packages: [list them, or point to the setup chunk that installs them].
+1. R version: 4.6.1 (2026-06-24). Packages: `tidyverse`, `dplyr`, `tidyr`, `readr`, `stringr`, `purrr`, `lubridate`, `httr`, `jsonlite`, `rvest`, `knitr`, `rprojroot`, `scales`. Install them once with: `install.packages(c("tidyverse", "httr", "jsonlite", "rvest", "knitr", "rprojroot", "scales"))`
 2. API credentials: FIRST EPSS, CISA KEV, and Microsoft MSRC do not require private API credentials for the acquisition methods used in this project. If an NVD API key is used, it must be stored locally in a `.Renviron` file excluded from version control through `.gitignore`. Never commit private API credentials to the repository.
 3. Knit the four individual acquisition and cleaning R Markdown files listed in the Pipeline section, followed by `03_merge.Rmd` and `04_validate.Rmd`.
 
@@ -151,7 +151,14 @@ Independent verification confirmed 48,150 unique CVE identifiers, zero duplicate
 
 ## Data Issues and How We Handled Them
 
-[Missing values, inconsistent formats, duplicate records, mismatched keys: what you found and what you did.]
+**Missing values.** 897 NVD vulnerabilities (1.86%) have no CVSS score. We kept them in the master dataset, flagged them with `has_cvss = FALSE`, and excluded them from the prioritization comparison through `eligible_for_comparison`. In CISA KEV, 175 catalog entries list no CWE (14 within our 2025 study population) because CISA leaves that field blank; we left these as `NA` rather than guessing. KEV and MSRC fields are missing for CVEs that do not appear in those sources. This is expected, so we added the `in_kev` and `in_msrc` indicators to separate "not in the source" from "missing data."
+
+**Inconsistent formats.** The scraped KEV pages contained hidden spaces, curly quotes, a combined `Vendor | Product` field, and vulnerability names joined with their descriptions. We normalized the text, split vendor and product into separate columns, split names from descriptions, and grouped vendor spellings on a lowercase key, keeping the most common spelling. Dates from every source were parsed from text into proper date types. KEV ransomware values of "Unknown" were coded `FALSE`, because they mean "no evidence" rather than missing data. CVE IDs were standardized to uppercase `CVE-YYYY-NNNN` in every source before joining.
+
+**Duplicate records.** Pages on the KEV site shifted while we scraped them, which created repeated entries. We counted the duplicates and kept one row per CVE. EPSS and MSRC were also reduced to one row per CVE, and MSRC records with several advisories were consolidated, with `advisory_count` preserving how many there were.
+
+**Mismatched keys.** Each supplementary source covers more CVEs than our 2025 NVD study population: 1,610 KEV entries, 367,953 EPSS records, and 57 MSRC records did not match. We used left joins with NVD as the base table, so unmatched source records were dropped and every join kept exactly 48,150 rows.
+
 
 ## Validation Table
 
@@ -160,8 +167,29 @@ codes, failed joins). Produced in `markdowns/04_validate.Rmd`.
 
 | Rule | Rows that break it | What we did |
 |---|---|---|
-| [ ] | [ ] | [ ] |
+| Duplicate CVE identifiers | 0 | Confirmed one row per CVE after deduplicating each source |
+| Missing or invalid CVE identifier format | 0 | Standardized IDs before joining |
+| Row count different from 48,150 NVD vulnerabilities | 0 | Confirmed no join added or dropped rows |
+| Publication date outside 2025 | 0 | Confirmed the study population |
+| CVSS score outside 0 to 10 | 0 | No action needed |
+| Missing CVSS score | 897 | Kept, flagged with `has_cvss`, and excluded from the comparison |
+| EPSS score or percentile missing or outside 0 to 1 | 0 | No action needed |
+| EPSS snapshot date not December 1, 2026 | 0 | Confirmed a single snapshot |
+| KEV rows missing vs. the site total and official CISA file | 0 | Cross-checked the scrape against CISA's published feed |
+| KEV due date before date added | 0 | No action needed |
+| KEV ransomware value not Known or Unknown | 0 | No action needed |
+| KEV entry with no CWE listed | 14 (175 in the full catalog) | Left as `NA`; reported as information only |
+| Invalid MSRC LLM extraction labels or missing evidence | 0 | No action needed |
+| CSV parsing problems | 0 | No action needed |
+| Incorrect eligibility or membership indicators | 0 | Recalculated and confirmed |
+
 
 ## Limitations
 
-[Assumptions, gaps in the data, and what the dataset cannot answer.]
+- **KEV understates exploitation.** Only 200 of the 2025 CVEs (0.42%) are in KEV. A CVE outside KEV is not proven safe, because CISA lists only exploitation it has confirmed, and the catalog focuses on products relevant to U.S. federal agencies.
+- **EPSS is a single snapshot.** Scores come from December 1, 2026, and EPSS changes daily, so rankings reflect that date only. EPSS also estimates exploitation over the next 30 days, not over a vulnerability's lifetime.
+- **The signals overlap.** EPSS is partly trained on observed exploitation activity, so a vulnerability already in KEV may also score high on EPSS. Agreement between them is not fully independent.
+- **The scope is limited to 2025.** Older vulnerabilities that organizations still manage are excluded.
+- **CVSS gaps.** The 897 unscored vulnerabilities are left out of the comparison, and CVSS versions and scoring sources differ across records.
+- **MSRC coverage is narrow.** MSRC covers only Microsoft products (8.45% of CVEs), and LLM extraction was run on a sample of 50 advisories, so those results describe remediation context rather than general patterns.
+- **The budget scenarios are simplified.** The 10%, 20%, and 30% limits assume every vulnerability takes equal effort to fix and ignore asset importance, exposure, and whether an organization uses the affected product. The dataset shows which vulnerabilities each method would select, not which breaches would actually be prevented.
