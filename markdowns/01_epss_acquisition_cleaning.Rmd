@@ -1,0 +1,86 @@
+
+---
+title: "EPSS Data Acquisition and Cleaning"
+author: "Savannah Grubbs"
+output: html_document
+---
+
+# Project Overview
+
+This file acquires, cleans, and validates Exploit Prediction
+Scoring System (EPSS) data for the ISA 401 final project:
+Cybersecurity Vulnerability Prioritization and Risk Management.
+
+# Data Source
+
+Source: FIRST Exploit Prediction Scoring System (EPSS)
+
+Website: https://www.first.org/epss/data
+
+Acquisition Method: API access
+
+Purpose: Obtain predicted exploitation probabilities and
+percentile rankings for cybersecurity vulnerabilities.
+
+# 1. Load Required Packages
+
+```{r setup, message=FALSE, warning=FALSE}
+library(httr)
+library(jsonlite)
+library(dplyr)
+library(readr)
+```
+
+# 2. Test API Connection
+
+```{r api_test}
+epss_url <- "https://api.first.org/data/v1/epss"
+
+response <- GET(
+  epss_url,
+  query = list(limit = 10)
+)
+
+stop_for_status(response)
+
+epss_json <- fromJSON(
+  content(response, as = "text", encoding = "UTF-8")
+)
+
+epss_raw <- epss_json$data
+
+head(epss_raw)
+```
+
+
+# 3. Inspect Raw Data
+
+Examine the structure, variable names, data types,
+and dimensions of the raw EPSS dataset.
+
+```{r inspect_data}
+head(epss_raw)
+str(epss_raw)
+names(epss_raw)
+dim(epss_raw)
+```
+
+
+# 4. Clean and Transform EPSS Data
+
+Standardize vulnerability identifiers and convert the
+EPSS scores, percentiles, and prediction dates into
+appropriate data types for analysis and merging.
+
+```{r clean_data}
+epss_clean <- epss_raw %>%
+  transmute(
+    cve_id = toupper(trimws(cve)),
+    epss_score = as.numeric(epss),
+    epss_percentile = as.numeric(percentile),
+    epss_date = as.Date(date)
+  )
+
+head(epss_clean)
+str(epss_clean)
+```
