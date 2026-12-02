@@ -38,10 +38,10 @@ This project integrates four real-world data sources using multiple acquisition 
 
 | Source | Link | Method | One row is | Code |
 |---|---|---|---|---|
-| National Vulnerability Database (NVD) | https://nvd.nist.gov/developers/vulnerabilities | API access | One vulnerability identified by its CVE ID | `markdowns/01_nvd_acquisition_cleaning.Rmd` |
-| CISA Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web scraping | One CVE included in the Known Exploited Vulnerabilities catalog | `markdowns/01_cisa_kev_scraping_cleaning.Rmd` |
-| FIRST Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | Public API and official daily CSV download | One unique CVE with its predicted exploitation probability, percentile, and snapshot date | `markdowns/01_epss_acquisition_cleaning.Rmd` |
-| Microsoft Security Response Center (MSRC) Security Update Guide | https://msrc.microsoft.com/update-guide/en-us/ | Advisory data acquisition and structured LLM extraction | One unique CVE with consolidated advisory information and structured extraction results where available | `markdowns/01_msrc_extraction_cleaning.Rmd` |
+| National Vulnerability Database (NVD) | https://nvd.nist.gov/developers/vulnerabilities | API access | One vulnerability identified by its CVE ID | `markdowns/02_nvd_acquisition_cleaning.Rmd` |
+| CISA Known Exploited Vulnerabilities (KEV) Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog | Web scraping | One CVE included in the Known Exploited Vulnerabilities catalog | `markdowns/02_cisa_kev_scraping_cleaning.Rmd` |
+| FIRST Exploit Prediction Scoring System (EPSS) | https://www.first.org/epss/data | Public API and official daily CSV download | One unique CVE with its predicted exploitation probability, percentile, and snapshot date | `markdowns/02_epss_acquisition_cleaning.Rmd` |
+| Microsoft Security Response Center (MSRC) Security Update Guide | https://msrc.microsoft.com/update-guide/en-us/ | Advisory data acquisition and structured LLM extraction | One unique CVE with consolidated advisory information and structured extraction results where available | `markdowns/02_msrc_extraction_cleaning.Rmd` |
 
 Structured LLM extraction was conducted on a sample of 50 Microsoft advisory vulnerabilities. The remaining Microsoft advisory records were retained without structured LLM extraction.
 
@@ -56,7 +56,7 @@ Structured LLM extraction was conducted on a sample of 50 Microsoft advisory vul
 | 2. Clean MSRC | `markdowns/02_msrc_extraction_cleaning.Rmd` | Processes Microsoft advisory data and structured LLM extraction results. |
 | 3. Merge | `markdowns/03_merge.Rmd` | Integrates vulnerability datasets using CVE identifiers. |
 | 4. Validate and summarize | `markdowns/04_validate.Rmd` | Evaluates merged data quality, source coverage, missing values, and descriptive statistics. |
-| 5. Prioritize | markdowns/05_prioritize.Rmd | Compares CVSS, EPSS, and combined rankings at 10%, 20%, and 30% capacity and counts KEV vulnerabilities caught. |
+| 5. Prioritize | `markdowns/05_prioritize.Rmd` | Compares CVSS, EPSS, and combined rankings at 10%, 20%, and 30% capacity and counts KEV vulnerabilities caught. |
 
 Raw files go in `data/raw/`; the cleaned and merged files go in `data/processed/`.
 
