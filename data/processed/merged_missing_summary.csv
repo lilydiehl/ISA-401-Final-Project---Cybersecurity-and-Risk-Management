@@ -1,4 +1,4 @@
-variable,missing_count,percent_missing
+variable,missing_count,missing_pct
 msrc_impact_type,48100,99.9
 msrc_mitigation_available,48100,99.9
 msrc_workaround_available,48100,99.9
@@ -44,3 +44,5 @@ epss_percentile,0,0
 epss_date,0,0
 in_kev,0,0
 in_msrc,0,0
+eligible_for_comparison,0,0
+msrc_extracted,0,0

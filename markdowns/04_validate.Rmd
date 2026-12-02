@@ -7,15 +7,352 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+
+library(tidyverse)
+library(rprojroot)
+library(knitr)
+
+root <- find_root(is_git_root)
+
+processed_dir <- file.path(root, "data", "processed")
 ```
 
 ## Validation rules
+
+The integrated vulnerability dataset is validated to ensure structural integrity, accuracy, completeness, and consistency across data sources. Validation includes structural checks, acceptable value ranges, logical relationships between variables, and an assessment of missing information. These procedures determine whether the master dataset is suitable for comparative vulnerability prioritization analysis.
+
+### Import Master Dataset
+
+```{r validate-import}
+master <- read_csv(
+  file.path(processed_dir, "master_vulnerabilities.csv"),
+  guess_max = Inf,
+  show_col_types = FALSE
+)
+
+nvd_reference <- read_csv(
+  file.path(processed_dir, "nvd_clean.csv"),
+  guess_max = Inf,
+  show_col_types = FALSE
+)
+
+glimpse(master)
+```
+
+### Structural Validation
+Structural validation ensures that the master dataset maintains the integrity of the original NVD vulnerability population. Each record must represent a unique vulnerability with a valid CVE identifier. The integrated dataset must also preserve the expected dimensions and contain no CSV parsing errors or unintended additions or removals of vulnerabilities.
+
+```{r structural-rules}
+structural_validation <- tibble(
+  validation_rule = c(
+    "Expected row count",
+    "Expected column count",
+    "Unique CVE identifiers",
+    "Duplicate CVE identifiers",
+    "Missing CVE identifiers",
+    "Invalid CVE identifier formats",
+    "CSV parsing problems",
+    "Original NVD vulnerabilities missing",
+    "Unexpected vulnerabilities added"
+  ),
+
+  check_type = c(
+    "Dataset",
+    "Dataset",
+    "Dataset",
+    "Record",
+    "Record",
+    "Record",
+    "Parsing",
+    "Record",
+    "Record"
+  ),
+
+  expected = c(
+    48150,
+    47,
+    48150,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ),
+
+  actual = c(
+    nrow(master),
+    ncol(master),
+    n_distinct(master$cve_id, na.rm = TRUE),
+    sum(duplicated(master$cve_id)),
+    sum(is.na(master$cve_id) |
+          str_trim(master$cve_id) == ""),
+    sum(!str_detect(
+      master$cve_id,
+      "^CVE-[0-9]{4}-[0-9]{4,}$"
+    ), na.rm = TRUE),
+    nrow(problems(master)),
+    length(setdiff(
+      nvd_reference$cve_id, master$cve_id
+    )),
+    length(setdiff(
+      master$cve_id, nvd_reference$cve_id
+    ))
+  )
+) %>%
+  mutate(
+    violations = if_else(
+      check_type == "Dataset",
+      as.numeric(actual != expected),
+      actual
+    ),
+    status = if_else(
+      expected == actual, "Pass", "Fail"
+    )
+  )
+```
+
+### Value and Logical Validation
+
+```{r value-logical-rules}
+additional_violations <- list(
+
+  "Invalid CVSS score" = which(
+    !is.na(master$cvss_score) &
+      !between(master$cvss_score, 0, 10)
+  ),
+
+  "Invalid or missing EPSS score" = which(
+    is.na(master$epss_score) |
+      !between(master$epss_score, 0, 1)
+  ),
+
+  "Invalid or missing EPSS percentile" = which(
+    is.na(master$epss_percentile) |
+      !between(master$epss_percentile, 0, 1)
+  ),
+
+  "Publication date outside 2025" = which(
+    is.na(master$published_date) |
+      !between(master$published_date,
+               as.Date("2025-01-01"),
+               as.Date("2025-12-31"))
+  ),
+
+  "Incorrect EPSS snapshot date" = which(
+    is.na(master$epss_date) |
+      master$epss_date != as.Date("2026-12-01")
+  ),
+
+  "Incorrect CVSS availability indicator" = which(
+    is.na(master$has_cvss) |
+      master$has_cvss != !is.na(master$cvss_score)
+  ),
+
+  "Incorrect comparison eligibility" = which(
+    is.na(master$eligible_for_comparison) |
+      master$eligible_for_comparison !=
+      (!is.na(master$cvss_score) &
+       !is.na(master$epss_score))
+  ),
+
+  "Missing membership indicators" = which(
+    is.na(master$in_kev) |
+      is.na(master$in_msrc)
+  )
+)
+
+additional_validation <- tibble(
+  validation_rule = names(additional_violations),
+  check_type = "Record",
+  expected = 0,
+  actual = lengths(additional_violations),
+  violations = lengths(additional_violations),
+  status = if_else(violations == 0, "Pass", "Fail")
+)
+```
 
 ## Validation table
 
 The rows that break each rule.
 
+```{r consolidated-validation}
+validation_results <- bind_rows(
+  structural_validation,
+  additional_validation
+)
+
+kable(validation_results,
+      caption = "Master Dataset Validation Results")
+
+failed_records <- imap_dfr(
+  additional_violations,
+  function(rows, rule) {
+    tibble(
+      validation_rule = rep(rule, length(rows)),
+      row_number = rows,
+      cve_id = master$cve_id[rows]
+    )
+  }
+)
+
+if (nrow(failed_records) == 0) {
+  cat("No additional record-level violations detected.")
+} else {
+  kable(failed_records)
+}
+```
+All 17 validation rules passed with zero detected violations. The master dataset maintains the integrity of the original NVD population, contains no duplicate vulnerability identifiers, and satisfies the established numerical, temporal, and logical validation requirements.
+
 ## Descriptive summaries
 
 Summary statistics, data quality checks, and exploratory charts.
+
+### Dataset Coverage
+
+```{r dataset-coverage}
+coverage_summary <- tibble(
+  category = c(
+    "Total vulnerabilities",
+    "CVSS score available",
+    "EPSS score available",
+    "Included in CISA KEV",
+    "Included in MSRC",
+    "MSRC LLM extraction completed",
+    "Eligible for comparison"
+  ),
+  count = c(
+    nrow(master),
+    sum(master$has_cvss),
+    sum(!is.na(master$epss_score)),
+    sum(master$in_kev),
+    sum(master$in_msrc),
+    sum(master$msrc_extracted, na.rm = TRUE),
+    sum(master$eligible_for_comparison)
+  )
+) %>%
+  mutate(
+    percentage = round(count / nrow(master) * 100, 2)
+  )
+
+kable(coverage_summary,
+      caption = "Master Dataset Coverage")
+```
+The master dataset contains 48,150 vulnerabilities, of which 98.14% have both CVSS and EPSS scores available. The dataset also includes 200 vulnerabilities listed in the CISA Known Exploited Vulnerabilities catalog and 4,070 vulnerabilities covered by Microsoft security advisories. LLM-based remediation information was extracted for a subset of 50 vulnerabilities.
+
+### Missing Values
+
+```{r missing-value-summary}
+missing_summary <- tibble(
+  variable = names(master),
+  missing_count = colSums(is.na(master))
+) %>%
+  mutate(
+    missing_pct = round(
+      missing_count / nrow(master) * 100, 2
+    )
+  ) %>%
+  arrange(desc(missing_pct))
+
+kable(missing_summary,
+      caption = "Missing Values by Variable")
+```
+Most missing values result from differences in coverage across the data sources. KEV and MSRC fields are only populated for applicable vulnerabilities, while LLM-extracted fields are limited to the selected sample. Additionally, 897 vulnerabilities lack CVSS scores. These records are retained in the master dataset but excluded from direct comparisons requiring both CVSS and EPSS scores.
+
+### Summary Statistics
+
+```{r summary-statistics}
+score_summary <- master %>%
+  select(cvss_score, epss_score, epss_percentile) %>%
+  pivot_longer(
+    everything(),
+    names_to = "variable",
+    values_to = "value"
+  ) %>%
+  group_by(variable) %>%
+  summarise(
+    observations = sum(!is.na(value)),
+    missing = sum(is.na(value)),
+    minimum = min(value, na.rm = TRUE),
+    mean = mean(value, na.rm = TRUE),
+    median = median(value, na.rm = TRUE),
+    maximum = max(value, na.rm = TRUE),
+    standard_deviation = sd(value, na.rm = TRUE)
+  )
+
+kable(score_summary,
+      digits = 4,
+      caption = "Descriptive Statistics for Risk Scores")
+```
+The average CVSS score is 6.90, indicating that vulnerabilities generally have moderate to high severity. However, the average predicted exploitation probability is only 1.11%, with a median of 0.34%. These results motivate further investigation into whether severity-based prioritization adequately accounts for exploitation risk.
+
+### Exploratory Charts
+
+```{r severity-distribution}
+master %>%
+  mutate(
+    severity = coalesce(severity, "Missing"),
+    severity = factor(
+      severity,
+      levels = c("None", "Low", "Medium",
+                 "High", "Critical", "Missing")
+    )
+  ) %>%
+  ggplot(aes(x = severity)) +
+  geom_bar(fill = "#376795") +
+  labs(
+    title = "Distribution of Vulnerability Severity",
+    x = "CVSS Severity",
+    y = "Number of Vulnerabilities"
+  ) +
+  theme_minimal()
+```
+Most vulnerabilities fall within the medium and high severity categories. The large number of vulnerabilities with elevated severity demonstrates the potential difficulty organizations face when allocating limited remediation resources based on severity alone.
+
+```{r epss-distribution}
+ggplot(master, aes(x = epss_score)) +
+  geom_histogram(
+    bins = 50,
+    fill = "#376795",
+    color = "white"
+  ) +
+  scale_x_continuous(
+    labels = scales::label_percent()
+  ) +
+  labs(
+    title = "Distribution of EPSS Scores",
+    x = "Predicted Exploitation Probability",
+    y = "Number of Vulnerabilities"
+  ) +
+  theme_minimal()
+```
+EPSS scores exhibit a strongly right-skewed distribution, with most vulnerabilities having low predicted exploitation probabilities and a small proportion having substantially higher probabilities. This distribution suggests that exploitation probability may provide useful additional information when prioritizing vulnerabilities.
+
+### Export Validation and Summary Results
+
+```{r export-validation}
+write_csv(
+  validation_results,
+  file.path(processed_dir, "validation_results.csv")
+)
+
+write_csv(
+  coverage_summary,
+  file.path(processed_dir, "coverage_summary.csv")
+)
+
+write_csv(
+  missing_summary,
+  file.path(processed_dir, "merged_missing_summary.csv")
+)
+
+write_csv(
+  score_summary,
+  file.path(processed_dir, "score_summary.csv")
+)
+```

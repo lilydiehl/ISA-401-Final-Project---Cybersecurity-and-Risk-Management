@@ -1,0 +1,18 @@
+validation_rule,check_type,expected,actual,violations,status
+Expected row count,Dataset,48150,48150,0,Pass
+Expected column count,Dataset,47,47,0,Pass
+Unique CVE identifiers,Dataset,48150,48150,0,Pass
+Duplicate CVE identifiers,Record,0,0,0,Pass
+Missing CVE identifiers,Record,0,0,0,Pass
+Invalid CVE identifier formats,Record,0,0,0,Pass
+CSV parsing problems,Parsing,0,0,0,Pass
+Original NVD vulnerabilities missing,Record,0,0,0,Pass
+Unexpected vulnerabilities added,Record,0,0,0,Pass
+Invalid CVSS score,Record,0,0,0,Pass
+Invalid or missing EPSS score,Record,0,0,0,Pass
+Invalid or missing EPSS percentile,Record,0,0,0,Pass
+Publication date outside 2025,Record,0,0,0,Pass
+Incorrect EPSS snapshot date,Record,0,0,0,Pass
+Incorrect CVSS availability indicator,Record,0,0,0,Pass
+Incorrect comparison eligibility,Record,0,0,0,Pass
+Missing membership indicators,Record,0,0,0,Pass
