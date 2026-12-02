@@ -1,0 +1,9 @@
+validation_check,violations,status
+Missing CVE identifiers,0,Pass
+Duplicate CVE identifiers,0,Pass
+Unexpected row count,0,Pass
+Incorrect extracted record count,0,Pass
+Incorrect unprocessed record count,0,Pass
+Invalid extraction status,0,Pass
+Invalid final restart classifications,0,Pass
+Missing source URLs,0,Pass
