@@ -14,7 +14,7 @@ ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 
 | Member | What I built | Portfolio project entry |
 |---|---|---|
-| Lily Diehl | [for example: the API pulls and the merge] | [https://USERNAME.github.io/portfolio/#...] |
+| Lily Diehl | NVD API acquisition, CVSS score standardization, data cleaning, validation, and integration of all four data sources into the master vulnerability dataset.| https://lilydiehl.github.io/portfolio/ |
 | Savannah Grubbs | EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | [GitHub Portfolio link pending] |
 | Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, README documentation, prioritization comparison and Tableau visualizations | https://megwatson8.github.io/portfolio/ |
 
