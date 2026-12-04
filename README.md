@@ -6,7 +6,7 @@ ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 
 | Item | Link |
 |---|---|
-| Dashboard (Tableau Public) | [link] |
+| Dashboard (Tableau Public) | https://public.tableau.com/app/profile/savannah.grubbs/viz/ISA401_Cybersecurity_Master_Workbook/01ExecutiveIntroduction?publish=yes |
 | Recorded technical presentation (YouTube, unlisted) | [link] |
 | This repository | https://github.com/lilydiehl/ISA-401-Final-Project---Cybersecurity-and-Risk-Management.git |
 
@@ -15,7 +15,7 @@ ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 | Member | What I built | Portfolio project entry |
 |---|---|---|
 | Lily Diehl | NVD API acquisition, CVSS score standardization, data cleaning, validation, and integration of all four data sources into the master vulnerability dataset.| https://lilydiehl.github.io/portfolio/ |
-| Savannah Grubbs | EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | [GitHub Portfolio link pending] |
+| Savannah Grubbs | EPSS API and CSV acquisition, MSRC advisory acquisition, structured LLM extraction, data cleaning, merged dataset verification, README documentation, and Tableau visualizations | https://sgrubbs01.github.io/portfolio/ |
 | Megan Watson | CISA KEV web scraping, data cleaning, source validation, descriptive statistics, README documentation, prioritization comparison and Tableau visualizations | https://megwatson8.github.io/portfolio/ |
 
 Each member adds this project to their own portfolio site, in their own words, with a link
