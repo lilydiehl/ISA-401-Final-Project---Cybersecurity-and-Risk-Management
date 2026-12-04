@@ -7,7 +7,7 @@ ISA 401 Final Project, Fall 2026, Team 11, Sections A and B
 | Item | Link |
 |---|---|
 | Dashboard (Tableau Public) | https://public.tableau.com/app/profile/savannah.grubbs/viz/ISA401_Cybersecurity_Master_Workbook/01ExecutiveIntroduction?publish=yes |
-| Recorded technical presentation (YouTube, unlisted) | [link] |
+| Recorded technical presentation (YouTube, unlisted) | https://youtu.be/6xJNMp79YfU |
 | This repository | https://github.com/lilydiehl/ISA-401-Final-Project---Cybersecurity-and-Risk-Management.git |
 
 ## Team
